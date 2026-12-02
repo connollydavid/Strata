@@ -8,7 +8,15 @@
 # worktree: upstream re-homed the tree in 0.2.16+, engine/ and terminal/).
 # One restart, every cache lever on (see the cache block in the JSON):
 # slots 4->6, rewind-keep, swap-block, prompt-cache-spread, the SSD spill
-# tier (64 GiB on the SATA PM883, persisted). The set's four files:
+# The spill flags in the JSON are INERT on this line: the tier exists only on
+# a single-stage serve (engine/src/program/generate.cpp: the SSD tier requires
+# stages.empty()), and we run a two-GPU layer split. Evicted conversations are
+# dropped and re-read whole; the binding cache limit is the 30208 MiB byte
+# budget, not the 6 slots. The flags stay for a future single-GPU line.
+# The huge-page pool for the pinned expert arena (56.24 GiB of 2 MiB pages) is
+# lifecycle-bound to this unit (/etc/systemd/system/strata.service.d/
+# hugepages.conf: ExecStartPre reserves, ExecStopPost releases), so the boot
+# default engine (llama-server) never carries it; versioned copy in deploy/. The set's four files:
 # shards 1-3 are the model (64.87 GB; the bundled IQ4_NL table shard is
 # excluded at download), shard 4 is the Q8_0 engram table stamped 4-of-4 by
 # unsloth's set_split.py (54.4 GB, 8.5 bpw, table RMSE vs BF16 0.0053
