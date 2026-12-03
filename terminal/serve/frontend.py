@@ -1965,6 +1965,12 @@ class OutputParser:
         """A complete closer is waiting for the character after it."""
         return self._think_end.fullmatch(self.buf) is not None
 
+    @property
+    def has_tool_markup_to_finalize(self) -> bool:
+        """A natural stop can release a valid call held in reasoning."""
+        return (self.state == "reasoning" and not (self.buf or self._held)
+                and any(call is not None for _, call in self.pending))
+
     def _ok_at(self, p: int) -> bool:
         """self.buf[p] would open a call: at the start of a line, outside a code fence and inline code."""
         snap = self._snap()
@@ -3207,6 +3213,10 @@ class Hy4OutputParser(OutputParser):
         super().__init__(thinking=thinking, tools=tools, stream_tools=stream_tools, recover=recover,
                          declared_only=declared_only, deferred=deferred, think_end=hy4_dialect.THINK_END)
         self._dialect = hy4_dialect.Hy4Dialect(preserve_think_end=True)
+
+    @property
+    def has_tool_markup_to_finalize(self) -> bool:
+        return self._dialect.state == "text" and not self._dialect.buf and super().has_tool_markup_to_finalize
 
     def feed(self, delta: str) -> list[Event]:
         return super().feed(self._dialect.feed(delta))
