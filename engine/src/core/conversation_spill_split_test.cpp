@@ -522,6 +522,61 @@ static int a_failed_parse_sweeps_the_whole_set() {
     }));
 }
 
+// a guard of the stock rule (plan/0157, ReadRefusedForRam): only a split set
+//   is kept on a RAM refusal.  A one-stage entry in a stable folder goes as
+//   it always did, and a refused read leaves `out` untouched.
+// fn ram_refusal_drops_a_one_stage_entry( exercises: put, take_serial
+static int ram_refusal_drops_a_one_stage_entry() {
+    return to_exit(rc::check("ram_refusal_drops_a_one_stage_entry", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-ram-one-stage";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(image(400), kId1, err, &serial));
+            RC_ASSERT(member_files(dir) == 2);   // the index file and the session file
+            SavedConversation out;
+            out.live.ids = {-1};
+            strata::core::SessionReadLimits limits;
+            limits.admit = [](uint64_t, std::string& w) { w = "not enough RAM (probe)"; return false; };
+            RC_ASSERT(!spill.take_serial(serial, kId1, limits, out, err));
+            RC_ASSERT(out.live.ids.size() == 1 && out.live.ids[0] == -1);
+            RC_ASSERT(spill.size() == 0 && member_files(dir) == 0);
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// a guard of the stock rule (plan/0157, ReadRefusedForRam): a per-process
+//   folder keeps nothing.  A refused read there drops the split set with
+//   its files.
+// fn ram_refusal_drops_a_split_set_in_a_process_folder( exercises: put, take_serial
+static int ram_refusal_drops_a_split_set_in_a_process_folder() {
+    return to_exit(rc::check("ram_refusal_drops_a_split_set_in_a_process_folder", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-ram-process-folder";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err) && !spill.persistent());
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &serial));
+            RC_ASSERT(member_files(dir) == 3);
+            SavedConversation out;
+            out.live.ids = {-1};
+            strata::core::SessionReadLimits limits;
+            limits.admit = [](uint64_t, std::string& w) { w = "not enough RAM (probe)"; return false; };
+            std::vector<SessionReadLimits> mlimits(2);
+            RC_ASSERT(!spill.take_serial(serial, kId1, limits, out, err, &mlimits));
+            RC_ASSERT(out.live.ids.size() == 1 && out.live.ids[0] == -1);
+            RC_ASSERT(spill.size() == 0 && member_files(dir) == 0);
+        }
+        fs::remove_all(dir);
+    }));
+}
+
 int main() {
     struct Named { const char* name; int (*fn)(); };
     const Named tests[] = {
@@ -542,6 +597,8 @@ int main() {
         {"adoption_sweeps_an_incomplete_set", adoption_sweeps_an_incomplete_set},
         {"member_bounds_bind_each_stage", member_bounds_bind_each_stage},
         {"a_failed_parse_sweeps_the_whole_set", a_failed_parse_sweeps_the_whole_set},
+        {"ram_refusal_drops_a_one_stage_entry", ram_refusal_drops_a_one_stage_entry},
+        {"ram_refusal_drops_a_split_set_in_a_process_folder", ram_refusal_drops_a_split_set_in_a_process_folder},
     };
     int red = 0;
     for (const auto& t : tests) {

@@ -1,8 +1,8 @@
 # Obligations for engine/spec/conversation-spill.allium.
-# Generated from allium plan (plan/0156).  Each test: disposition names the
-# RapidCheck property that drives it, exercises= the symbols its body drives;
-# 3 properties are red by design at the #tests-red stage (whole-set writes,
-# per-member faults and adoption sweeps are the split phase to implement).
+# Generated from allium plan (plan/0156; plan/0157 added the refused read and
+# the index layout).  Each test: disposition names the RapidCheck property
+# that drives it, exercises= the symbols its body drives.
+rule-failure.ReadRefusedForRam.2 => test:a_failed_parse_sweeps_the_whole_set exercises=put,take_serial
 rule-entity-creation.AdoptCompleteSets.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
 rule-failure.AdoptCompleteSets.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
 rule-failure.ReadKept.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
@@ -21,9 +21,12 @@ transition-edge.Entry.candidate.dropped => test:cost_rule_refuses_unworth exerci
 rule-failure.ReadFailed.1 => test:identity_binds_each_member exercises=take_serial
 rule-success.ReadFailed => test:identity_binds_each_member exercises=take_serial
 transition-edge.Entry.reading.dropped => test:identity_binds_each_member exercises=take_serial
+rule-success.IndexListsOnlySplitMembers => test:one_stage_index_has_no_member_tail exercises=put
 rule-failure.RefuseTooLargeForTier.1 => test:oversized_sets_are_refused exercises=put,open
 rule-success.RefuseTooLargeForTier => test:oversized_sets_are_refused exercises=put,open
+rule-failure.ReadRefusedForRam.1 => test:preflight_asked_once_per_file exercises=put,take_serial
 invariant.ListedImpliesComplete => test:put_lists_the_whole_set exercises=put,take_serial
+rule-failure.IndexListsOnlySplitMembers.1 => test:put_lists_the_whole_set exercises=put,take_serial
 rule-failure.ListAfterAllMembers.1 => test:put_lists_the_whole_set exercises=put,take_serial
 rule-failure.ReadConsumed.1 => test:put_lists_the_whole_set exercises=put,take_serial
 rule-failure.ReadConsumed.2 => test:put_lists_the_whole_set exercises=put,take_serial
@@ -33,6 +36,9 @@ rule-success.ReadBackWhole => test:put_lists_the_whole_set exercises=put,take_se
 rule-success.ReadConsumed => test:put_lists_the_whole_set exercises=put,take_serial
 transition-edge.Entry.listed.reading => test:put_lists_the_whole_set exercises=put,take_serial
 transition-edge.Entry.writing.listed => test:put_lists_the_whole_set exercises=put,take_serial
+rule-failure.ReadKept.3 => test:ram_refusal_drops_a_one_stage_entry exercises=put,take_serial
+rule-failure.ReadConsumed.3 => test:ram_refusal_drops_a_split_set_in_a_process_folder exercises=put,take_serial
+rule-success.ReadRefusedForRam => test:ram_refusal_keeps_a_split_set exercises=put,take_serial
 config-default.min_learn_tokens => structural
 config-default.per_file_margin => structural
 config-default.worth_margin => structural

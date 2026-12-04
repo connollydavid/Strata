@@ -4,12 +4,15 @@
 -- conversation_cache.hpp at engine 0.1.72 (the running single-stage tier),
 -- extended with the split-image phase: a parked image of a layer-split
 -- serve is one member per stage plus the top level, written and read back
--- as a whole set.
+-- as a whole set.  plan/0157 adds two behaviours: a read the RAM floor
+-- refuses keeps a split set listed in a stable folder, and the index file's
+-- layout follows the set.
 
 -- Scope
 -- Includes: the tier's entry lifecycle, the disk budget, the cost rule,
 --   whole-set write/read/drop, LRU and grow-replacement pressure, adoption
---   at tier open, the identity that binds member files.
+--   at tier open, the identity that binds member files, the read the RAM
+--   floor refuses, the index file's member list.
 -- Excludes: the RAM tier's own policy (spec-shaped in conversation_cache.hpp,
 --   separate concerns), the session-file byte format (the on-disk encoding),
 --   the serve loop's request handling, PLE and expert caches.
@@ -40,6 +43,8 @@ entity Entry {
     identity: Identity              -- what the member files were written under
     members: List<Member> with entry = this
     status: candidate | writing | listed | reading | dropped
+    ram_admitted: Boolean             -- the host's RAM floor admits reading this entry back (asked at read time)
+    index_lists_members: Boolean      -- the entry's index file, the record adoption reads, carries a member list
 
     transitions status {
         candidate -> writing
@@ -147,6 +152,15 @@ rule WriteFailed {
     ensures: entry.tier.reserved = entry.tier.reserved - entry.total_bytes
 }
 
+-- In a stable folder the index file carries a member list only for a split
+-- set: a single-stage entry's index is the layout the single-stage tier has
+-- always written.
+rule IndexListsOnlySplitMembers {
+    when: entry: Entry.status becomes listed
+    requires: entry.tier.persistent
+    ensures: entry.index_lists_members = entry.members.any(m => m.role = stage)
+}
+
 -- A request whose prompt this entry serves best reads the whole set back
 -- under the identity it was written under.
 rule ReadBackWhole {
@@ -157,6 +171,7 @@ rule ReadBackWhole {
 rule ReadKept {
     when: entry: Entry.status transitions_to reading
     requires: entry.tier.persistent
+    requires: entry.ram_admitted
     requires: entry.members.all(m => m.file_present)
     ensures: entry.last_use = entry.last_use
     ensures: entry.status = listed
@@ -171,8 +186,24 @@ rule ReadFailed {
 rule ReadConsumed {
     when: entry: Entry.status transitions_to reading
     requires: not entry.tier.persistent
+    requires: entry.ram_admitted
     requires: entry.members.all(m => m.file_present)
     ensures: entry.status = dropped
+}
+
+-- A read the RAM floor refuses is not corruption.  A split set in a stable
+-- folder stays listed for a later read; anything else keeps the rule the
+-- single-stage tier always had: a file that does not read back is not tried
+-- again.
+rule ReadRefusedForRam {
+    when: entry: Entry.status transitions_to reading
+    requires: not entry.ram_admitted
+    requires: entry.members.all(m => m.file_present)
+    ensures:
+        if entry.tier.persistent and entry.members.any(m => m.role = stage):
+            entry.status = listed
+        else:
+            entry.status = dropped
 }
 
 rule SupersededByGrowth {
