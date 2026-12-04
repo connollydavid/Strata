@@ -50,4 +50,4 @@
 # one. Pictures carry over from plan/0153 unchanged: --vision with the
 # reader pinned to GPU1 and --vram-reserve-mib 700 budgeting it.
 cd "$(dirname "$0")" || exit 1
-exec .venv/bin/python terminal/terminal/serve/server.py --engine strata --config strata-ud_v31_iq4xs.json --port 18195
+exec .venv/bin/python terminal/serve/server.py --engine strata --config strata-ud_v31_iq4xs.json --port 18195
