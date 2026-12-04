@@ -57771,9 +57771,9 @@
    "doc_mentions": [
     "docs/DETAILS.md:876"
    ],
-   "status": "",
-   "owner": "",
-   "note": "",
+   "status": "opt-in",
+   "owner": "spill",
+   "note": "[auto] the split-image phase (plan/0156): whole-set member writes with the top-level commit record last; adoption sweeps orphan stage files (engine/src/program/generate.cpp:14184)",
    "retire_after": "",
    "retired_in": ""
   },
