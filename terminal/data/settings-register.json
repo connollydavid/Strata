@@ -202,7 +202,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15734,
+     "line": 15739,
      "backend": "cuda-hip",
      "fn": "a_env"
     }
@@ -235,7 +235,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15733,
+     "line": 15738,
      "backend": "cuda-hip",
      "fn": "a_env"
     }
@@ -282,8 +282,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1229",
-    "docs/DETAILS.md:1695",
+    "docs/DETAILS.md:1230",
+    "docs/DETAILS.md:1696",
     "docs/bench-results/2026-10-11-rtx-5090-callback-affinity/README.md:46"
    ],
    "first_commit": "4058aa782b",
@@ -305,13 +305,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15394,
+     "line": 15399,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24751,
+     "line": 24772,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -416,7 +416,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1281"
+    "docs/DETAILS.md:1282"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -437,13 +437,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15221,
+     "line": 15226,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24740,
+     "line": 24761,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -457,7 +457,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1281"
+    "docs/DETAILS.md:1282"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -478,13 +478,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15220,
+     "line": 15225,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24739,
+     "line": 24760,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -498,7 +498,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1281"
+    "docs/DETAILS.md:1282"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -519,7 +519,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24741,
+     "line": 24762,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -533,7 +533,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1281"
+    "docs/DETAILS.md:1282"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -575,7 +575,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1463"
+    "docs/DETAILS.md:1464"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -636,12 +636,12 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1279",
     "docs/DETAILS.md:1280",
-    "docs/DETAILS.md:1506",
-    "docs/DETAILS.md:1508",
-    "docs/DETAILS.md:1512",
-    "docs/DETAILS.md:1740",
+    "docs/DETAILS.md:1281",
+    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1509",
+    "docs/DETAILS.md:1513",
+    "docs/DETAILS.md:1741",
     "docs/OLDER_GPUS.md:150",
     "docs/bench-results/2026-10-05-community-e5-2673v3-rtx-4060ti/README.md:56",
     "docs/bench-results/2026-10-09-community-rtx-5080-4060ti-0.1.41/README.md:40"
@@ -671,13 +671,13 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15091,
+     "line": 15096,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24707,
+     "line": 24728,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -740,11 +740,11 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1279",
-    "docs/DETAILS.md:1506",
-    "docs/DETAILS.md:1508",
-    "docs/DETAILS.md:1512",
+    "docs/DETAILS.md:1280",
+    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1509",
     "docs/DETAILS.md:1513",
+    "docs/DETAILS.md:1514",
     "docs/OLDER_GPUS.md:150",
     "docs/bench-results/2026-10-04-community-rtx-5070ti-windows/README.md:113",
     "docs/bench-results/2026-10-04-community-rx-6800-windows/README.md:104",
@@ -776,7 +776,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15319,
+     "line": 15324,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -805,11 +805,11 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1279",
-    "docs/DETAILS.md:1281",
-    "docs/DETAILS.md:1507",
-    "docs/DETAILS.md:1512",
-    "docs/DETAILS.md:1741",
+    "docs/DETAILS.md:1280",
+    "docs/DETAILS.md:1282",
+    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1513",
+    "docs/DETAILS.md:1742",
     "docs/NVIDIA_V100.md:57",
     "docs/OLDER_GPUS.md:260",
     "docs/SECOND_GPU.md:118"
@@ -833,13 +833,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15269,
+     "line": 15274,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15270,
+     "line": 15275,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -872,7 +872,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15572,
+     "line": 15577,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -905,7 +905,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15732,
+     "line": 15737,
      "backend": "cuda-hip",
      "fn": "a_env"
     }
@@ -938,7 +938,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15285,
+     "line": 15290,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -960,7 +960,7 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1230"
+    "docs/DETAILS.md:1231"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -1067,7 +1067,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:909"
+    "docs/DETAILS.md:910"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -1102,7 +1102,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:888"
+    "docs/DETAILS.md:889"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -1270,7 +1270,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:289",
-    "docs/DETAILS.md:1687",
+    "docs/DETAILS.md:1688",
     "docs/bench-results/2026-10-03-community-2x-mi50/README.md:52",
     "docs/bench-results/2026-10-03-community-2x-mi50/README.md:69"
    ],
@@ -1417,7 +1417,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:887"
+    "docs/DETAILS.md:888"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -1551,7 +1551,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1642"
+    "docs/DETAILS.md:1643"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -1626,7 +1626,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/NVIDIA_V100.md:75",
     "docs/NVIDIA_V100.md:135"
@@ -1710,11 +1710,11 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1314",
-    "docs/DETAILS.md:1506",
-    "docs/DETAILS.md:1509",
+    "docs/DETAILS.md:1315",
+    "docs/DETAILS.md:1507",
     "docs/DETAILS.md:1510",
-    "docs/DETAILS.md:1731",
+    "docs/DETAILS.md:1511",
+    "docs/DETAILS.md:1732",
     "docs/DGX_SPARK_LINUX.md:120",
     "docs/DGX_SPARK_LINUX.md:123"
    ],
@@ -2030,7 +2030,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1362"
+    "docs/DETAILS.md:1363"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -2104,7 +2104,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1459"
+    "docs/DETAILS.md:1460"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -2139,7 +2139,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1464",
+    "docs/DETAILS.md:1465",
     "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md:341"
    ],
    "first_commit": "4058aa782b",
@@ -2200,11 +2200,11 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1318",
-    "docs/DETAILS.md:1506",
+    "docs/DETAILS.md:1319",
     "docs/DETAILS.md:1507",
     "docs/DETAILS.md:1508",
-    "docs/DETAILS.md:1731",
+    "docs/DETAILS.md:1509",
+    "docs/DETAILS.md:1732",
     "docs/NVIDIA_V100.md:50",
     "docs/NVIDIA_V100.md:57",
     "docs/OLDER_GPUS.md:150"
@@ -2278,7 +2278,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21036,
+     "line": 21057,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -2312,7 +2312,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20880,
+     "line": 20901,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -2391,7 +2391,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16943,
+     "line": 16948,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -2424,7 +2424,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16945,
+     "line": 16950,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -2457,7 +2457,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16944,
+     "line": 16949,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -2705,7 +2705,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 17432,
+     "line": 17437,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -2929,7 +2929,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16964,
+     "line": 16969,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -2962,7 +2962,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21100,
+     "line": 21121,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -3234,7 +3234,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1366",
+    "docs/DETAILS.md:1367",
     "docs/NVIDIA_V100.md:41",
     "docs/OLDER_GPUS.md:28",
     "docs/OLDER_GPUS.md:128",
@@ -3365,7 +3365,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21629,
+     "line": 21650,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -3407,7 +3407,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15115,
+     "line": 15120,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -3512,10 +3512,10 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1807",
-    "docs/DETAILS.md:1813",
+    "docs/DETAILS.md:1808",
     "docs/DETAILS.md:1814",
-    "docs/DETAILS.md:1821"
+    "docs/DETAILS.md:1815",
+    "docs/DETAILS.md:1822"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -3550,9 +3550,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1807",
-    "docs/DETAILS.md:1816",
-    "docs/DETAILS.md:1817"
+    "docs/DETAILS.md:1808",
+    "docs/DETAILS.md:1817",
+    "docs/DETAILS.md:1818"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -3620,7 +3620,7 @@
    "doc_mentions": [
     "docs/BATCHING.md:141",
     "docs/BATCHING.md:142",
-    "docs/DETAILS.md:1816"
+    "docs/DETAILS.md:1817"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -3662,7 +3662,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1816"
+    "docs/DETAILS.md:1817"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -3697,13 +3697,13 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20232,
+     "line": 20253,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20367,
+     "line": 20388,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -3800,7 +3800,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1814"
+    "docs/DETAILS.md:1815"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -3839,7 +3839,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24016,
+     "line": 24037,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -4570,10 +4570,10 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1290",
-    "docs/DETAILS.md:1506",
+    "docs/DETAILS.md:1291",
     "docs/DETAILS.md:1507",
-    "docs/DETAILS.md:1650",
+    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1651",
     "docs/NVIDIA_V100.md:57"
    ],
    "first_commit": "4058aa782b",
@@ -5238,7 +5238,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21916,
+     "line": 21937,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -5394,21 +5394,21 @@
     "docs/AMD_HIP.md:547",
     "docs/BATCHING.md:496",
     "docs/BATCHING.md:498",
-    "docs/DETAILS.md:1222",
-    "docs/DETAILS.md:1301",
-    "docs/DETAILS.md:1507",
-    "docs/DETAILS.md:1523",
-    "docs/DETAILS.md:1538",
+    "docs/DETAILS.md:1223",
+    "docs/DETAILS.md:1302",
+    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1524",
+    "docs/DETAILS.md:1539",
     "docs/DGX_SPARK_LINUX.md:108",
     "docs/DGX_SPARK_LINUX.md:126",
     "docs/MMVQ_IL_TABLE.md:18",
     "docs/MMVQ_IL_TABLE.md:19",
     "docs/MULTI_GPU.md:233",
     "docs/NVIDIA_V100.md:55",
+    "docs/STRIX_HALO_WINDOWS.md:112",
     "docs/release-notes-0.2.7.md:20",
     "docs/release-notes-0.2.7.md:21",
-    "docs/release-notes-0.2.7.md:33",
-    "docs/STRIX_HALO_WINDOWS.md:112"
+    "docs/release-notes-0.2.7.md:33"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -5612,7 +5612,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/AMD_HIP.md:273",
-    "docs/DETAILS.md:1305",
+    "docs/DETAILS.md:1306",
     "docs/bench-results/2026-10-05-community-gfx1151/prefill-ab.md:24",
     "docs/bench-results/2026-10-05-community-gfx1151/prefill-ab.md:26"
    ],
@@ -5707,7 +5707,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1847"
+    "docs/DETAILS.md:1848"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -5742,11 +5742,11 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1326",
     "docs/DETAILS.md:1327",
-    "docs/DETAILS.md:1515",
-    "docs/DETAILS.md:1731",
-    "docs/DETAILS.md:1834",
+    "docs/DETAILS.md:1328",
+    "docs/DETAILS.md:1516",
+    "docs/DETAILS.md:1732",
+    "docs/DETAILS.md:1835",
     "docs/OLDER_GPUS.md:138",
     "docs/OLDER_GPUS.md:251",
     "docs/release-notes-0.2.7.md:23",
@@ -6038,13 +6038,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 23272,
+     "line": 23293,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 23272,
+     "line": 23293,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -7009,7 +7009,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 25102,
+     "line": 25123,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -7404,7 +7404,7 @@
    "doc_mentions": [
     "docs/BATCHED_DMA.md:3",
     "docs/BATCHED_DMA.md:9",
-    "docs/DETAILS.md:1279"
+    "docs/DETAILS.md:1280"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -7612,7 +7612,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16593,
+     "line": 16598,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -7645,13 +7645,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16554,
+     "line": 16559,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16554,
+     "line": 16559,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -7684,7 +7684,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16553,
+     "line": 16558,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -7797,13 +7797,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 23136,
+     "line": 23157,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 25319,
+     "line": 25340,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -7958,7 +7958,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21852,
+     "line": 21873,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -8078,7 +8078,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1847"
+    "docs/DETAILS.md:1848"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -8113,8 +8113,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1288",
-    "docs/DETAILS.md:1744"
+    "docs/DETAILS.md:1289",
+    "docs/DETAILS.md:1745"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -8298,9 +8298,9 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:299",
-    "docs/DETAILS.md:1417",
-    "docs/DETAILS.md:1515",
-    "docs/DETAILS.md:1697",
+    "docs/DETAILS.md:1418",
+    "docs/DETAILS.md:1516",
+    "docs/DETAILS.md:1698",
     "docs/EXCHANGE_ROTATION.md:11",
     "docs/EXCHANGE_ROTATION.md:15",
     "docs/EXCHANGE_ROTATION.md:19",
@@ -8350,9 +8350,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1316",
-    "docs/DETAILS.md:1513",
-    "docs/DETAILS.md:1731",
+    "docs/DETAILS.md:1317",
+    "docs/DETAILS.md:1514",
+    "docs/DETAILS.md:1732",
     "docs/EXPERTDEC.md:1",
     "docs/EXPERTDEC.md:4",
     "docs/EXPERTDEC.md:5",
@@ -9312,7 +9312,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:291",
-    "docs/DETAILS.md:1696",
+    "docs/DETAILS.md:1697",
     "docs/bench-results/2026-10-04-windows-mapped-release/README.md:4",
     "docs/bench-results/2026-10-04-windows-mapped-release/README.md:18",
     "docs/bench-results/2026-10-04-windows-mapped-release/README.md:106",
@@ -9518,7 +9518,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21825,
+     "line": 21846,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -9559,7 +9559,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21851,
+     "line": 21872,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -9593,7 +9593,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21840,
+     "line": 21861,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -9652,7 +9652,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1293"
+    "docs/DETAILS.md:1294"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -9739,7 +9739,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1293"
+    "docs/DETAILS.md:1294"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -9904,7 +9904,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21171,
+     "line": 21192,
      "backend": "cuda-hip",
      "fn": "env_on"
     }
@@ -9919,8 +9919,8 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/BATCHING.md:292",
-    "docs/DETAILS.md:1285",
-    "docs/DETAILS.md:1738",
+    "docs/DETAILS.md:1286",
+    "docs/DETAILS.md:1739",
     "docs/OLDER_GPUS.md:227"
    ],
    "first_commit": "4058aa782b",
@@ -10069,7 +10069,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1509",
     "docs/NVIDIA_V100.md:72",
     "docs/NVIDIA_V100.md:138",
     "docs/OLDER_GPUS.md:151"
@@ -10218,8 +10218,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1362",
-    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1363",
+    "docs/DETAILS.md:1509",
     "docs/OLDER_GPUS.md:150"
    ],
    "first_commit": "4058aa782b",
@@ -10350,8 +10350,8 @@
    "doc_mentions": [
     "docs/AMD_HIP.md:308",
     "docs/AMD_HIP.md:318",
-    "docs/DETAILS.md:1284",
-    "docs/DETAILS.md:1737",
+    "docs/DETAILS.md:1285",
+    "docs/DETAILS.md:1738",
     "docs/GDN_CONTRACT.md:66",
     "docs/bench-results/2026-10-09-community-rtx5090-9800x3d-swift-1m/README.md:73"
    ],
@@ -11118,7 +11118,7 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/NVIDIA_V100.md:59",
     "docs/RADEON_780M.md:87",
@@ -11176,8 +11176,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1838",
-    "docs/DETAILS.md:1846",
+    "docs/DETAILS.md:1839",
+    "docs/DETAILS.md:1847",
     "docs/GDN_CONTRACT.md:64"
    ],
    "first_commit": "4058aa782b",
@@ -11461,9 +11461,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/release-notes-0.2.3.md:5",
     "docs/STRIX_HALO.md:121",
-    "docs/STRIX_HALO_WINDOWS.md:84"
+    "docs/STRIX_HALO_WINDOWS.md:84",
+    "docs/release-notes-0.2.3.md:5"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -11793,7 +11793,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1225"
+    "docs/DETAILS.md:1226"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -11871,8 +11871,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1225",
-    "docs/DETAILS.md:1226"
+    "docs/DETAILS.md:1226",
+    "docs/DETAILS.md:1227"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -11940,7 +11940,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1227"
+    "docs/DETAILS.md:1228"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -12151,7 +12151,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1831"
+    "docs/DETAILS.md:1832"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -12500,10 +12500,10 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1361",
-    "docs/DETAILS.md:1509",
+    "docs/DETAILS.md:1362",
     "docs/DETAILS.md:1510",
-    "docs/DETAILS.md:1514",
+    "docs/DETAILS.md:1511",
+    "docs/DETAILS.md:1515",
     "docs/DGX_SPARK_LINUX.md:120",
     "docs/DGX_SPARK_LINUX.md:123"
    ],
@@ -12690,8 +12690,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
-    "docs/DETAILS.md:1514",
+    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1515",
     "docs/NVIDIA_V100.md:57",
     "docs/NVIDIA_V100.md:76",
     "docs/NVIDIA_V100.md:135"
@@ -12854,7 +12854,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:51",
     "docs/NVIDIA_V100.md:57"
    ],
@@ -12950,7 +12950,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:51",
     "docs/NVIDIA_V100.md:57"
    ],
@@ -12994,7 +12994,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:51",
     "docs/NVIDIA_V100.md:57"
    ],
@@ -13197,10 +13197,10 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1361",
-    "docs/DETAILS.md:1506",
-    "docs/DETAILS.md:1508",
+    "docs/DETAILS.md:1362",
+    "docs/DETAILS.md:1507",
     "docs/DETAILS.md:1509",
+    "docs/DETAILS.md:1510",
     "docs/DGX_SPARK_LINUX.md:124",
     "docs/OLDER_GPUS.md:151"
    ],
@@ -13402,7 +13402,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1322",
+    "docs/DETAILS.md:1323",
     "docs/bench-results/2026-10-03-community-rx7900xtx-rocm102-nightly/README.md:29",
     "docs/bench-results/2026-10-04-community-rx7900xtx-hipblaslt-100500/README.md:35",
     "docs/bench-results/2026-10-09-community-rtx-5080-4060ti-0.1.41/README.md:39",
@@ -13557,8 +13557,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1506",
-    "docs/DETAILS.md:1509",
+    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1510",
     "docs/DGX_SPARK_LINUX.md:124"
    ],
    "first_commit": "4058aa782b",
@@ -13885,7 +13885,6 @@
     "docs/MAC.md:145",
     "docs/MAC.md:280",
     "docs/QUANTS.md:166",
-    "docs/release-notes-0.2.3.md:5",
     "docs/STRIX_HALO.md:120",
     "docs/STRIX_HALO.md:121",
     "docs/STRIX_HALO.md:238",
@@ -13893,6 +13892,7 @@
     "docs/STRIX_HALO_WINDOWS.md:66",
     "docs/UNSLOTH_Q4.md:51",
     "docs/UNSLOTH_Q4.md:53",
+    "docs/release-notes-0.2.3.md:5",
     "docs/bench-results/2026-10-07-community-gfx1150/README.md:107",
     "docs/bench-results/2026-10-09-community-strix-halo-laptop-70w/README.md:31",
     "docs/bench-results/2026-11-07-community-rtx-4060-ti-plus-rtx-3090-ud-q5-k-xl/README.md:25",
@@ -14076,8 +14076,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1323",
-    "docs/DETAILS.md:1731"
+    "docs/DETAILS.md:1324",
+    "docs/DETAILS.md:1732"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -14233,8 +14233,8 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/AMD_HIP.md:469",
-    "docs/DETAILS.md:1320",
-    "docs/DETAILS.md:1731",
+    "docs/DETAILS.md:1321",
+    "docs/DETAILS.md:1732",
     "docs/DGX_SPARK_LINUX.md:115",
     "docs/DGX_SPARK_LINUX.md:141",
     "docs/RADEON_780M.md:92",
@@ -14307,7 +14307,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 19308,
+     "line": 19313,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -14819,7 +14819,7 @@
    "doc_mentions": [
     "docs/AMD_HIP.md:274",
     "docs/AMD_HIP.md:288",
-    "docs/DETAILS.md:1305",
+    "docs/DETAILS.md:1306",
     "docs/bench-results/2026-10-07-rdna2-qsa-select-simt/README.md:13",
     "docs/bench-results/2026-10-09-community-2x-rx-6900xt-0.1.41/README.md:23",
     "docs/bench-results/2026-10-09-community-2x-rx-6900xt-0.1.41/README.md:73",
@@ -14882,31 +14882,31 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 8758,
+     "line": 8764,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 8960,
+     "line": 8966,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 9865,
+     "line": 9871,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 11967,
+     "line": 11973,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 12402,
+     "line": 12408,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -14939,13 +14939,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3665,
+     "line": 3671,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3665,
+     "line": 3671,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -15237,25 +15237,25 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3871,
+     "line": 3877,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3871,
+     "line": 3877,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 7930,
+     "line": 7936,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 7930,
+     "line": 7936,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -15590,49 +15590,49 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3872,
+     "line": 3878,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3872,
+     "line": 3878,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 5229,
+     "line": 5235,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 5229,
+     "line": 5235,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 11342,
+     "line": 11348,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 11342,
+     "line": 11348,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 13078,
+     "line": 13084,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 13078,
+     "line": 13084,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -15775,11 +15775,11 @@
     "docs/AMD_HIP.md:465",
     "docs/RADEON_780M.md:91",
     "docs/RADEON_780M.md:108",
-    "docs/release-notes-0.2.0.md:56",
     "docs/STRIX_HALO.md:136",
     "docs/STRIX_HALO.md:142",
     "docs/STRIX_HALO.md:147",
     "docs/STRIX_HALO_WINDOWS.md:69",
+    "docs/release-notes-0.2.0.md:56",
     "docs/bench-results/2026-10-03-community-r9700-windows/METHOD-AND-DISCLOSURES.md:172",
     "docs/bench-results/2026-10-03-community-r9700-windows/README.md:236",
     "docs/bench-results/2026-10-03-community-r9700-windows/README.md:287",
@@ -15901,8 +15901,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1302",
-    "docs/DETAILS.md:1514"
+    "docs/DETAILS.md:1303",
+    "docs/DETAILS.md:1515"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -20755,10 +20755,10 @@
     "docs/AMD_HIP.md:471",
     "docs/RADEON_780M.md:92",
     "docs/RADEON_780M.md:93",
-    "docs/release-notes-0.2.1.md:41",
     "docs/STRIX_HALO.md:143",
     "docs/STRIX_HALO.md:150",
-    "docs/STRIX_HALO_WINDOWS.md:75"
+    "docs/STRIX_HALO_WINDOWS.md:75",
+    "docs/release-notes-0.2.1.md:41"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -21080,7 +21080,7 @@
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 1721,
+     "line": 1742,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -21647,25 +21647,25 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3598,
+     "line": 3604,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3598,
+     "line": 3604,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4807,
+     "line": 4813,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4807,
+     "line": 4813,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -21845,13 +21845,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3560,
+     "line": 3566,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 5117,
+     "line": 5123,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -21884,7 +21884,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 14615,
+     "line": 14621,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -21917,7 +21917,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 8052,
+     "line": 8058,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -21983,7 +21983,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3460,
+     "line": 3466,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -22023,13 +22023,13 @@
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3873,
+     "line": 3879,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3873,
+     "line": 3879,
      "backend": "hip",
      "fn": "getenv"
     },
@@ -22074,7 +22074,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3457,
+     "line": 3463,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -22212,7 +22212,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 14616,
+     "line": 14622,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -22370,6 +22370,12 @@
      "fn": "getenv"
     },
     {
+     "file": "engine/src/inkling2/sycl/ink_sy_dflash2.h",
+     "line": 67,
+     "backend": "sycl",
+     "fn": "getenv"
+    },
+    {
      "file": "engine/src/inkling2/sycl/ink_sycl_backend.cpp",
      "line": 113,
      "backend": "sycl",
@@ -22378,12 +22384,6 @@
     {
      "file": "engine/src/inkling2/sycl/ink_sycl_backend.cpp",
      "line": 116,
-     "backend": "sycl",
-     "fn": "getenv"
-    },
-    {
-     "file": "engine/src/inkling2/sycl/ink_sy_dflash2.h",
-     "line": 67,
      "backend": "sycl",
      "fn": "getenv"
     }
@@ -22654,13 +22654,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 551,
+     "line": 572,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 551,
+     "line": 572,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -22910,7 +22910,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 1396,
+     "line": 1417,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -23345,25 +23345,25 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 848,
+     "line": 869,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 848,
+     "line": 869,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 853,
+     "line": 874,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 853,
+     "line": 874,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -23946,7 +23946,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 763,
+     "line": 784,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -24012,7 +24012,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 756,
+     "line": 777,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -24414,7 +24414,7 @@
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 768,
+     "line": 789,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -24633,7 +24633,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 6583,
+     "line": 6589,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -24666,7 +24666,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 6579,
+     "line": 6585,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -24732,7 +24732,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 6587,
+     "line": 6593,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -24886,7 +24886,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4782,
+     "line": 4788,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -24952,7 +24952,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4745,
+     "line": 4751,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -24985,7 +24985,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4749,
+     "line": 4755,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25018,7 +25018,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4790,
+     "line": 4796,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25051,7 +25051,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4842,
+     "line": 4848,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25084,7 +25084,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4786,
+     "line": 4792,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25117,7 +25117,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 4838,
+     "line": 4844,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25374,7 +25374,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3500,
+     "line": 3506,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25407,13 +25407,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 14397,
+     "line": 14403,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 14403,
+     "line": 14409,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25479,7 +25479,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 8961,
+     "line": 8967,
      "backend": "hip",
      "fn": "parse_env_truthy"
     }
@@ -25578,7 +25578,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 7937,
+     "line": 7943,
      "backend": "hip",
      "fn": "parse_env_int"
     }
@@ -25611,7 +25611,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 2528,
+     "line": 2534,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -25743,7 +25743,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 3870,
+     "line": 3876,
      "backend": "hip",
      "fn": "parse_env_truthy"
     }
@@ -26106,7 +26106,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 11377,
+     "line": 11383,
      "backend": "hip",
      "fn": "parse_env_int"
     }
@@ -26172,7 +26172,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 9866,
+     "line": 9872,
      "backend": "hip",
      "fn": "parse_env_truthy"
     }
@@ -26238,13 +26238,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 9867,
+     "line": 9873,
      "backend": "hip",
      "fn": "parse_env_truthy"
     },
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 12403,
+     "line": 12409,
      "backend": "hip",
      "fn": "parse_env_truthy"
     }
@@ -26524,7 +26524,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2432,
+     "line": 2453,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -26590,7 +26590,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2559,
+     "line": 2580,
      "backend": "cuda-hip",
      "fn": "env2"
     }
@@ -26623,13 +26623,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 1816,
+     "line": 1837,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2180,
+     "line": 2201,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -26662,7 +26662,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2184,
+     "line": 2205,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -27107,13 +27107,13 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 1812,
+     "line": 1833,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2028,
+     "line": 2049,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -27359,7 +27359,7 @@
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2218,
+     "line": 2239,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -27404,7 +27404,7 @@
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2220,
+     "line": 2241,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -27482,7 +27482,7 @@
     },
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 2221,
+     "line": 2242,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -27548,7 +27548,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 1253,
+     "line": 1274,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -28154,7 +28154,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/hip/ink_hip_backend.hip.cpp",
-     "line": 14387,
+     "line": 14393,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -28660,7 +28660,7 @@
    "reads": [
     {
      "file": "engine/src/inkling2/cuda/ink_cuda_backend.cu",
-     "line": 747,
+     "line": 768,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -29449,7 +29449,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:317",
-    "docs/DETAILS.md:1688",
+    "docs/DETAILS.md:1689",
     "docs/bench-results/2026-10-08-community-rtx4090-iq3xxs-200k-code/README.md:92",
     "docs/bench-results/2026-10-08-community-rtx4090-iq3xxs-200k-ru/README.md:99"
    ],
@@ -29655,7 +29655,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24016,
+     "line": 24037,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -29791,7 +29791,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1300"
+    "docs/DETAILS.md:1301"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -30062,8 +30062,8 @@
     "docs/BATCHING.md:779",
     "docs/DETAILS.md:398",
     "docs/DETAILS.md:675",
-    "docs/DETAILS.md:1300",
-    "docs/DETAILS.md:1644",
+    "docs/DETAILS.md:1301",
+    "docs/DETAILS.md:1645",
     "docs/OLDER_GPUS.md:268",
     "docs/RESEARCH_RUNS.md:21",
     "docs/SPLIT_SERVE.md:125",
@@ -30574,7 +30574,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1221"
+    "docs/DETAILS.md:1222"
    ],
    "first_commit": "461b94b43a",
    "first_date": "2026-11-19",
@@ -31375,7 +31375,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20206,
+     "line": 20227,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -31564,7 +31564,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:256",
-    "docs/DETAILS.md:1514"
+    "docs/DETAILS.md:1515"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -31785,7 +31785,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:952",
+    "docs/DETAILS.md:953",
     "docs/SPLIT_SERVE.md:159",
     "docs/SPLIT_SERVE.md:187"
    ],
@@ -32006,8 +32006,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1286",
-    "docs/DETAILS.md:1651"
+    "docs/DETAILS.md:1287",
+    "docs/DETAILS.md:1652"
    ],
    "first_commit": "534802c8dc",
    "first_date": "2026-11-22",
@@ -32042,7 +32042,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1286"
+    "docs/DETAILS.md:1287"
    ],
    "first_commit": "534802c8dc",
    "first_date": "2026-11-22",
@@ -32306,7 +32306,7 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/RADEON_780M.md:87",
     "docs/STRIX_HALO.md:116"
@@ -32528,19 +32528,19 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20555,
+     "line": 20576,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20595,
+     "line": 20616,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21676,
+     "line": 21697,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -32601,7 +32601,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20599,
+     "line": 20620,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -32813,13 +32813,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21888,
+     "line": 21909,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 25216,
+     "line": 25237,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -32878,7 +32878,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1296"
+    "docs/DETAILS.md:1297"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -32979,7 +32979,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:878"
+    "docs/DETAILS.md:879"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -35512,7 +35512,7 @@
    "launch_sets": [
     {
      "file": "terminal/setup.py",
-     "line": 11709,
+     "line": 11712,
      "value": "\"1\" if stream else \"0\""
     }
    ],
@@ -36125,7 +36125,7 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1226",
+    "docs/DETAILS.md:1227",
     "docs/QUANTS.md:37",
     "docs/QUANTS.md:39",
     "docs/QUANTS.md:51",
@@ -36469,7 +36469,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1521",
+    "docs/DETAILS.md:1522",
     "docs/MMVQ_IL_TABLE.md:17"
    ],
    "first_commit": "4058aa782b",
@@ -36511,7 +36511,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1523",
+    "docs/DETAILS.md:1524",
     "docs/MMVQ_IL_TABLE.md:18",
     "docs/release-notes-0.2.7.md:23"
    ],
@@ -36548,7 +36548,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1832",
+    "docs/DETAILS.md:1833",
     "docs/MMVQ_IL_TABLE.md:40",
     "docs/MMVQ_IL_TABLE.md:42"
    ],
@@ -36655,7 +36655,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1834",
+    "docs/DETAILS.md:1835",
     "docs/MMVQ_IL_TABLE.md:19",
     "docs/release-notes-0.2.7.md:23"
    ],
@@ -36725,7 +36725,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1521",
+    "docs/DETAILS.md:1522",
     "docs/MMVQ_IL_TABLE.md:10"
    ],
    "first_commit": "4058aa782b",
@@ -37796,7 +37796,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1299"
+    "docs/DETAILS.md:1300"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -38264,7 +38264,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1292"
+    "docs/DETAILS.md:1293"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -38662,7 +38662,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1221"
+    "docs/DETAILS.md:1222"
    ],
    "first_commit": "461b94b43a",
    "first_date": "2026-11-19",
@@ -38817,7 +38817,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57"
    ],
    "first_commit": "4058aa782b",
@@ -39454,7 +39454,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1419",
+    "docs/DETAILS.md:1420",
     "docs/release-notes-0.2.2.md:11"
    ],
    "first_commit": "4058aa782b",
@@ -39566,7 +39566,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1419",
+    "docs/DETAILS.md:1420",
     "docs/release-notes-0.2.2.md:11"
    ],
    "first_commit": "4058aa782b",
@@ -39687,8 +39687,8 @@
     }
    ],
    "doc_mentions": [
-    "docs/DETAILS.md:1537",
-    "docs/DETAILS.md:1538"
+    "docs/DETAILS.md:1538",
+    "docs/DETAILS.md:1539"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -39966,7 +39966,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1295"
+    "docs/DETAILS.md:1296"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40205,10 +40205,10 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1807",
-    "docs/DETAILS.md:1815",
+    "docs/DETAILS.md:1808",
     "docs/DETAILS.md:1816",
-    "docs/DETAILS.md:1818"
+    "docs/DETAILS.md:1817",
+    "docs/DETAILS.md:1819"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40376,7 +40376,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 14644,
+     "line": 14649,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -40390,7 +40390,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1819"
+    "docs/DETAILS.md:1820"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40425,7 +40425,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1818"
+    "docs/DETAILS.md:1819"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40743,7 +40743,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1363"
+    "docs/DETAILS.md:1364"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40778,7 +40778,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1364"
+    "docs/DETAILS.md:1365"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40846,8 +40846,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1222",
-    "docs/DETAILS.md:1727"
+    "docs/DETAILS.md:1223",
+    "docs/DETAILS.md:1728"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40882,9 +40882,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1283",
-    "docs/DETAILS.md:1516",
-    "docs/DETAILS.md:1742"
+    "docs/DETAILS.md:1284",
+    "docs/DETAILS.md:1517",
+    "docs/DETAILS.md:1743"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -40944,7 +40944,7 @@
     "docs/AMD_HIP.md:438",
     "docs/AMD_HIP.md:536",
     "docs/AMD_HIP.md:546",
-    "docs/DETAILS.md:1222",
+    "docs/DETAILS.md:1223",
     "docs/bench-results/2026-10-20-0.2.1-idle-gpu/README.md:45",
     "docs/bench-results/2026-11-14-rdna2-pcie-auto/README.md:3",
     "docs/bench-results/2026-11-14-rdna2-pcie-auto/README.md:58"
@@ -40982,7 +40982,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1222"
+    "docs/DETAILS.md:1223"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -41053,7 +41053,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1222"
+    "docs/DETAILS.md:1223"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -41074,7 +41074,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15051,
+     "line": 15056,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -41489,13 +41489,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 19597,
+     "line": 19602,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21592,
+     "line": 21613,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -41589,8 +41589,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1838",
-    "docs/DETAILS.md:1843"
+    "docs/DETAILS.md:1839",
+    "docs/DETAILS.md:1844"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42088,24 +42088,24 @@
     "docs/AMD_HIP.md:526",
     "docs/AMD_HIP.md:782",
     "docs/AMD_HIP.md:810",
-    "docs/DETAILS.md:1218",
-    "docs/DETAILS.md:1224",
-    "docs/DETAILS.md:1364",
-    "docs/DETAILS.md:1373",
-    "docs/DETAILS.md:1524",
-    "docs/DETAILS.md:1526",
-    "docs/DETAILS.md:1642",
+    "docs/DETAILS.md:1219",
+    "docs/DETAILS.md:1225",
+    "docs/DETAILS.md:1365",
+    "docs/DETAILS.md:1374",
+    "docs/DETAILS.md:1525",
+    "docs/DETAILS.md:1527",
+    "docs/DETAILS.md:1643",
     "docs/DGX_SPARK_LINUX.md:112",
     "docs/MULTI_GPU.md:361",
     "docs/OLDER_GPUS.md:227",
     "docs/RADEON_780M.md:93",
     "docs/RADEON_780M.md:112",
-    "docs/release-notes-0.2.0.md:56",
     "docs/STRIX_HALO.md:132",
     "docs/STRIX_HALO.md:144",
     "docs/STRIX_HALO.md:147",
     "docs/STRIX_HALO.md:156",
     "docs/STRIX_HALO_WINDOWS.md:70",
+    "docs/release-notes-0.2.0.md:56",
     "docs/bench-results/COMMUNITY.md:32",
     "docs/bench-results/2026-10-01-community-rtx-5090-5950x/README.md:58",
     "docs/bench-results/2026-10-01-community-rtx-5090-5950x/README.md:195",
@@ -42173,8 +42173,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1838",
-    "docs/DETAILS.md:1844"
+    "docs/DETAILS.md:1839",
+    "docs/DETAILS.md:1845"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42209,7 +42209,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1218"
+    "docs/DETAILS.md:1219"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42359,7 +42359,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/AMD_HIP.md:304",
-    "docs/DETAILS.md:1373"
+    "docs/DETAILS.md:1374"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42394,8 +42394,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1838",
-    "docs/DETAILS.md:1842"
+    "docs/DETAILS.md:1839",
+    "docs/DETAILS.md:1843"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42430,9 +42430,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1365",
-    "docs/DETAILS.md:1368",
-    "docs/DETAILS.md:1372",
+    "docs/DETAILS.md:1366",
+    "docs/DETAILS.md:1369",
+    "docs/DETAILS.md:1373",
     "docs/release-notes-0.2.7.md:53"
    ],
    "first_commit": "4058aa782b",
@@ -42686,7 +42686,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1364"
+    "docs/DETAILS.md:1365"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42897,8 +42897,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1838",
-    "docs/DETAILS.md:1845"
+    "docs/DETAILS.md:1839",
+    "docs/DETAILS.md:1846"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -42979,11 +42979,11 @@
     "docs/RADEON_780M.md:85",
     "docs/RADEON_780M.md:91",
     "docs/RADEON_780M.md:109",
-    "docs/release-notes-0.2.2.md:16",
     "docs/STRIX_HALO.md:133",
     "docs/STRIX_HALO.md:142",
     "docs/STRIX_HALO.md:147",
     "docs/STRIX_HALO_WINDOWS.md:70",
+    "docs/release-notes-0.2.2.md:16",
     "docs/bench-results/2026-10-07-community-gfx1150/README.md:105",
     "docs/bench-results/2026-10-09-community-4x-rx-7900-xt/README.md:51",
     "docs/bench-results/2026-10-09-community-4x-rx-7900-xt/README.md:56",
@@ -43056,7 +43056,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1297"
+    "docs/DETAILS.md:1298"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -43164,7 +43164,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1297"
+    "docs/DETAILS.md:1298"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -43730,8 +43730,8 @@
     "docs/AMD_HIP.md:823",
     "docs/GDN_CONTRACT.md:42",
     "docs/RADEON_780M.md:85",
-    "docs/release-notes-0.2.2.md:16",
-    "docs/STRIX_HALO.md:113"
+    "docs/STRIX_HALO.md:113",
+    "docs/release-notes-0.2.2.md:16"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -44840,7 +44840,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:294",
-    "docs/DETAILS.md:1694",
+    "docs/DETAILS.md:1695",
     "docs/DOCKER.md:158",
     "docs/TERMINAL_LAUNCH.md:81",
     "docs/bench-results/README.md:153",
@@ -45010,7 +45010,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21162,
+     "line": 21183,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45047,7 +45047,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21188,
+     "line": 21209,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45115,7 +45115,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21208,
+     "line": 21229,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45148,7 +45148,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21426,
+     "line": 21447,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45183,7 +45183,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21430,
+     "line": 21451,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45296,7 +45296,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21422,
+     "line": 21443,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45366,7 +45366,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22262,
+     "line": 22283,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45523,7 +45523,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22084,
+     "line": 22105,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45608,7 +45608,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20418,
+     "line": 20439,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45647,7 +45647,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20397,
+     "line": 20418,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45680,7 +45680,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20407,
+     "line": 20428,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45714,7 +45714,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22009,
+     "line": 22030,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45754,7 +45754,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22207,
+     "line": 22228,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45793,7 +45793,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20414,
+     "line": 20435,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -45827,7 +45827,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22258,
+     "line": 22279,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45906,7 +45906,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22462,
+     "line": 22483,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     }
@@ -45940,7 +45940,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20421,
+     "line": 20442,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -45980,7 +45980,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20401,
+     "line": 20422,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -46020,7 +46020,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22068,
+     "line": 22089,
      "backend": "cuda-hip",
      "fn": "pipe_dbg_env"
     },
@@ -46065,13 +46065,13 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 18151,
+     "line": 18156,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 18152,
+     "line": 18157,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -46198,7 +46198,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1231"
+    "docs/DETAILS.md:1232"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -46421,7 +46421,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1847"
+    "docs/DETAILS.md:1848"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -46481,7 +46481,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1847"
+    "docs/DETAILS.md:1848"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -46690,7 +46690,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1445",
+    "docs/DETAILS.md:1446",
     "docs/release-notes-0.2.2.md:17"
    ],
    "first_commit": "4058aa782b",
@@ -46726,8 +46726,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1286",
-    "docs/DETAILS.md:1651"
+    "docs/DETAILS.md:1287",
+    "docs/DETAILS.md:1652"
    ],
    "first_commit": "edef565b90",
    "first_date": "2026-11-19",
@@ -46810,7 +46810,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1286"
+    "docs/DETAILS.md:1287"
    ],
    "first_commit": "534802c8dc",
    "first_date": "2026-11-22",
@@ -46988,7 +46988,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24218,
+     "line": 24239,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -47042,8 +47042,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1225",
-    "docs/DETAILS.md:1538"
+    "docs/DETAILS.md:1226",
+    "docs/DETAILS.md:1539"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -47170,7 +47170,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1347"
+    "docs/DETAILS.md:1348"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -47205,7 +47205,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1347"
+    "docs/DETAILS.md:1348"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -47269,11 +47269,11 @@
    "doc_mentions": [
     "docs/AMD_HIP.md:288",
     "docs/DETAILS.md:400",
-    "docs/DETAILS.md:1218",
     "docs/DETAILS.md:1219",
     "docs/DETAILS.md:1220",
-    "docs/DETAILS.md:1297",
-    "docs/DETAILS.md:1723",
+    "docs/DETAILS.md:1221",
+    "docs/DETAILS.md:1298",
+    "docs/DETAILS.md:1724",
     "docs/DETERMINISTIC.md:16",
     "docs/OLDER_GPUS.md:260",
     "docs/OLDER_GPUS.md:268",
@@ -47329,8 +47329,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1218",
-    "docs/DETAILS.md:1220"
+    "docs/DETAILS.md:1219",
+    "docs/DETAILS.md:1221"
    ],
    "first_commit": "a620ffb619",
    "first_date": "2026-11-19",
@@ -47357,7 +47357,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20900,
+     "line": 20921,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -47371,7 +47371,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1218"
+    "docs/DETAILS.md:1219"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -47419,9 +47419,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1218",
     "docs/DETAILS.md:1219",
-    "docs/DETAILS.md:1220"
+    "docs/DETAILS.md:1220",
+    "docs/DETAILS.md:1221"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -47481,8 +47481,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1219",
-    "docs/DETAILS.md:1220"
+    "docs/DETAILS.md:1220",
+    "docs/DETAILS.md:1221"
    ],
    "first_commit": "16c3fa0cd1",
    "first_date": "2026-11-19",
@@ -47673,7 +47673,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1294",
+    "docs/DETAILS.md:1295",
     "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md:90",
     "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md:105",
     "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md:327"
@@ -47778,7 +47778,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1324"
+    "docs/DETAILS.md:1325"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -47806,7 +47806,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21169,
+     "line": 21190,
      "backend": "cuda-hip",
      "fn": "env_on"
     },
@@ -47942,7 +47942,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:358",
-    "docs/DETAILS.md:1223",
+    "docs/DETAILS.md:1224",
     "docs/release-notes-0.2.0.md:61"
    ],
    "first_commit": "4058aa782b",
@@ -47985,7 +47985,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1349"
+    "docs/DETAILS.md:1350"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -48630,7 +48630,7 @@
    "doc_mentions": [
     "docs/AMD_HIP_PERFORMANCE.md:21",
     "docs/DETAILS.md:359",
-    "docs/DETAILS.md:1227",
+    "docs/DETAILS.md:1228",
     "docs/bench-results/2026-10-03-community-rx7900xtx-rocm102-nightly/README.md:29",
     "docs/bench-results/2026-10-04-community-rx7900xtx-hipblaslt-100500/README.md:35",
     "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md:89",
@@ -48672,7 +48672,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1341"
+    "docs/DETAILS.md:1342"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -48707,7 +48707,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1342"
+    "docs/DETAILS.md:1343"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -50013,8 +50013,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1321",
-    "docs/DETAILS.md:1731"
+    "docs/DETAILS.md:1322",
+    "docs/DETAILS.md:1732"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -50478,7 +50478,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1298"
+    "docs/DETAILS.md:1299"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -50519,7 +50519,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1291",
+    "docs/DETAILS.md:1292",
     "docs/bench-results/2026-10-09-community-rtx-5060-ti-e5-2680-v4/README.md:66"
    ],
    "first_commit": "4058aa782b",
@@ -50555,7 +50555,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1362"
+    "docs/DETAILS.md:1363"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -51690,7 +51690,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57"
    ],
    "first_commit": "e6efa2b169",
@@ -52082,8 +52082,8 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/RADEON_780M.md:87",
-    "docs/release-notes-0.2.7.md:52",
     "docs/STRIX_HALO.md:117",
+    "docs/release-notes-0.2.7.md:52",
     "docs/bench-results/2026-10-07-community-arc-b65-v01402/BUILD.md:92",
     "docs/bench-results/2026-10-07-community-arc-b65-v01402/QUALIFICATION.md:11",
     "docs/bench-results/2026-10-09-community-gfx1151-ud-iq4xs-0.1.41/README.md:32"
@@ -52229,8 +52229,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1362",
-    "docs/DETAILS.md:1831"
+    "docs/DETAILS.md:1363",
+    "docs/DETAILS.md:1832"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -52310,7 +52310,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1642"
+    "docs/DETAILS.md:1643"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -52658,9 +52658,9 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1315",
-    "docs/DETAILS.md:1506",
-    "docs/DETAILS.md:1731",
+    "docs/DETAILS.md:1316",
+    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1732",
     "docs/QSAROWS.md:1",
     "docs/QSAROWS.md:3",
     "docs/QSAROWS.md:51",
@@ -52773,8 +52773,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1319",
-    "docs/DETAILS.md:1731"
+    "docs/DETAILS.md:1320",
+    "docs/DETAILS.md:1732"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -52867,7 +52867,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1338"
+    "docs/DETAILS.md:1339"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -52923,7 +52923,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 22981,
+     "line": 23002,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -52938,9 +52938,9 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:277",
-    "docs/DETAILS.md:1514",
-    "docs/DETAILS.md:1691",
+    "docs/DETAILS.md:1515",
     "docs/DETAILS.md:1692",
+    "docs/DETAILS.md:1693",
     "docs/release-notes-0.2.7.md:53"
    ],
    "first_commit": "4058aa782b",
@@ -53183,8 +53183,8 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:899",
-    "docs/DETAILS.md:908",
+    "docs/DETAILS.md:900",
+    "docs/DETAILS.md:909",
     "docs/UNSLOTH_Q4.md:39"
    ],
    "first_commit": "4058aa782b",
@@ -53424,7 +53424,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20634,
+     "line": 20655,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -53461,7 +53461,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20683,
+     "line": 20704,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -53648,7 +53648,7 @@
    "doc_mentions": [
     "docs/AMD_HIP.md:264",
     "docs/DETAILS.md:271",
-    "docs/DETAILS.md:905",
+    "docs/DETAILS.md:906",
     "docs/TROUBLESHOOTING.md:279",
     "docs/UNSLOTH_Q4.md:39",
     "docs/UNSLOTH_Q4.md:178",
@@ -53726,7 +53726,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:286",
-    "docs/DETAILS.md:910",
+    "docs/DETAILS.md:911",
     "docs/TROUBLESHOOTING.md:260",
     "docs/UNSLOTH_Q4.md:184",
     "docs/UNSLOTH_Q4.md:235"
@@ -53771,8 +53771,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1592",
-    "docs/DETAILS.md:1787",
+    "docs/DETAILS.md:1593",
+    "docs/DETAILS.md:1788",
     "docs/bench-results/2026-10-04-community-rtx-4080s-iq3s/README.md:262",
     "docs/bench-results/2026-10-04-community-rx-6800-windows/README.md:105",
     "docs/bench-results/2026-10-04-community-rx-6800-windows/README.md:110",
@@ -54085,7 +54085,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16494,
+     "line": 16499,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -54108,9 +54108,9 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1301",
-    "docs/DETAILS.md:1539",
-    "docs/DETAILS.md:1728",
+    "docs/DETAILS.md:1302",
+    "docs/DETAILS.md:1540",
+    "docs/DETAILS.md:1729",
     "docs/release-notes-0.2.0.md:55",
     "docs/release-notes-0.2.7.md:7"
    ],
@@ -54199,7 +54199,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1301"
+    "docs/DETAILS.md:1302"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -54240,7 +54240,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1301"
+    "docs/DETAILS.md:1302"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -54372,13 +54372,13 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16391,
+     "line": 16396,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16392,
+     "line": 16397,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -54417,11 +54417,11 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1237",
-    "docs/DETAILS.md:1248",
-    "docs/DETAILS.md:1252",
+    "docs/DETAILS.md:1238",
+    "docs/DETAILS.md:1249",
     "docs/DETAILS.md:1253",
-    "docs/DETAILS.md:1725",
+    "docs/DETAILS.md:1254",
+    "docs/DETAILS.md:1726",
     "docs/DOCKER.md:160",
     "docs/NVFP4.md:71",
     "docs/NVFP4.md:72",
@@ -54772,8 +54772,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1361",
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1362",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57"
    ],
    "first_commit": "4058aa782b",
@@ -54902,8 +54902,8 @@
     "docs/AMD_HIP.md:305",
     "docs/AMD_HIP.md:352",
     "docs/AMD_HIP.md:353",
-    "docs/DETAILS.md:1363",
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1364",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/bench-results/2026-10-11-gfx1100-qsa-scores/README.md:15",
     "docs/bench-results/2026-10-11-gfx1100-qsa-scores/README.md:62",
@@ -55103,7 +55103,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/OLDER_GPUS.md:184",
     "docs/release-notes-0.2.7.md:53"
@@ -55232,7 +55232,7 @@
     "docs/AMD_HIP.md:529",
     "docs/AMD_HIP.md:735",
     "docs/AMD_HIP.md:820",
-    "docs/DETAILS.md:1364",
+    "docs/DETAILS.md:1365",
     "docs/OLDER_GPUS.md:281",
     "docs/OLDER_GPUS.md:291",
     "docs/bench-results/2026-10-07-rdna2-qsa-select-simt/README.md:3"
@@ -55312,7 +55312,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1329"
+    "docs/DETAILS.md:1330"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -55347,7 +55347,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1336"
+    "docs/DETAILS.md:1337"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -55382,7 +55382,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1335"
+    "docs/DETAILS.md:1336"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -55549,7 +55549,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21879,
+     "line": 21900,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -55582,7 +55582,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21882,
+     "line": 21903,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -55826,7 +55826,7 @@
     "docs/AMD_HIP.md:276",
     "docs/AMD_HIP.md:289",
     "docs/AMD_HIP.md:292",
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/RADEON_780M.md:87",
     "docs/STRIX_HALO.md:118",
@@ -55924,12 +55924,12 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1317",
-    "docs/DETAILS.md:1506",
+    "docs/DETAILS.md:1318",
     "docs/DETAILS.md:1507",
     "docs/DETAILS.md:1508",
     "docs/DETAILS.md:1509",
-    "docs/DETAILS.md:1731",
+    "docs/DETAILS.md:1510",
+    "docs/DETAILS.md:1732",
     "docs/DGX_SPARK_LINUX.md:116",
     "docs/NVIDIA_V100.md:57",
     "docs/OLDER_GPUS.md:150"
@@ -55986,7 +55986,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 17111,
+     "line": 17116,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -56103,7 +56103,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 17007,
+     "line": 17012,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -56185,7 +56185,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16309,
+     "line": 16314,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -56218,7 +56218,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 17706,
+     "line": 17711,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -56251,7 +56251,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 17696,
+     "line": 17701,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -56346,7 +56346,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1509"
+    "docs/DETAILS.md:1510"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -56388,7 +56388,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1510",
+    "docs/DETAILS.md:1511",
     "docs/DGX_SPARK_LINUX.md:87",
     "docs/DGX_SPARK_LINUX.md:107",
     "docs/DGX_SPARK_LINUX.md:126",
@@ -56514,7 +56514,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:55"
    ],
    "first_commit": "534802c8dc",
@@ -56570,7 +56570,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/COMMUNITY_BENCHMARKS.md:40",
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:49",
     "docs/NVIDIA_V100.md:50",
     "docs/NVIDIA_V100.md:57",
@@ -56615,7 +56615,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1360"
+    "docs/DETAILS.md:1361"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -56714,7 +56714,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/DGX_SPARK_LINUX.md:125",
     "docs/NVIDIA_V100.md:57"
    ],
@@ -56751,7 +56751,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20173,
+     "line": 20194,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -56771,7 +56771,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:918"
+    "docs/DETAILS.md:919"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -56806,13 +56806,13 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 14943,
+     "line": 14948,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 20146,
+     "line": 20167,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -57102,13 +57102,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16556,
+     "line": 16561,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24970,
+     "line": 24991,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57152,7 +57152,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 25018,
+     "line": 25039,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57200,8 +57200,8 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:641",
-    "docs/DETAILS.md:1745",
-    "docs/DETAILS.md:1746"
+    "docs/DETAILS.md:1746",
+    "docs/DETAILS.md:1747"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -57222,7 +57222,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24066,
+     "line": 24087,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57355,7 +57355,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/DETAILS.md:642",
-    "docs/DETAILS.md:1745",
+    "docs/DETAILS.md:1746",
     "docs/bench-results/2026-10-08-community-rtx4090-iq3xxs-200k-code/README.md:92",
     "docs/bench-results/2026-10-08-community-rtx4090-iq3xxs-200k-ru/README.md:99"
    ],
@@ -57430,7 +57430,7 @@
     "docs/DETAILS.md:642",
     "docs/DETAILS.md:660",
     "docs/DETAILS.md:671",
-    "docs/DETAILS.md:1746",
+    "docs/DETAILS.md:1747",
     "docs/release-notes-0.2.7.md:53"
    ],
    "first_commit": "4058aa782b",
@@ -57520,13 +57520,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21796,
+     "line": 21817,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24973,
+     "line": 24994,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57559,7 +57559,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21797,
+     "line": 21818,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57592,7 +57592,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24958,
+     "line": 24979,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57625,7 +57625,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 25060,
+     "line": 25081,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -57744,6 +57744,36 @@
    "status": "default",
    "owner": "program",
    "note": "[auto] on unless set to 0 (src/program/generate.cpp:4077)",
+   "retire_after": "",
+   "retired_in": ""
+  },
+  {
+   "name": "STRATA_SPILL_SPLIT",
+   "backends": [
+    "cuda-hip"
+   ],
+   "reads": [
+    {
+     "file": "engine/src/program/generate.cpp",
+     "line": 14184,
+     "backend": "cuda-hip",
+     "fn": "getenv"
+    }
+   ],
+   "parse": "flag",
+   "default_state": "off",
+   "code_default": null,
+   "engine_sets": [],
+   "engine_defaults": [],
+   "launch_files": [],
+   "launch_sets": [],
+   "launch_reads": [],
+   "doc_mentions": [
+    "docs/DETAILS.md:876"
+   ],
+   "status": "",
+   "owner": "",
+   "note": "",
    "retire_after": "",
    "retired_in": ""
   },
@@ -58188,13 +58218,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 14903,
+     "line": 14908,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21170,
+     "line": 21191,
      "backend": "cuda-hip",
      "fn": "env_on"
     }
@@ -58605,7 +58635,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24037,
+     "line": 24058,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -58833,7 +58863,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 25753,
+     "line": 25774,
      "backend": "hip",
      "fn": "getenv"
     }
@@ -58971,8 +59001,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1234",
-    "docs/DETAILS.md:1747",
+    "docs/DETAILS.md:1235",
+    "docs/DETAILS.md:1748",
     "docs/bench-results/2026-10-08-community-2x-rtx3080-20gb-ud-q4-k-xl-512k-pool/README.md:341",
     "docs/bench-results/2026-10-08-community-rtx4090-iq3xxs-200k-code/README.md:92",
     "docs/bench-results/2026-10-08-community-rtx4090-iq3xxs-200k-ru/README.md:99"
@@ -59010,7 +59040,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1232"
+    "docs/DETAILS.md:1233"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -59052,7 +59082,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1232",
+    "docs/DETAILS.md:1233",
     "docs/INTEL.md:45",
     "docs/UNSLOTH_Q4.md:234",
     "docs/bench-results/2026-10-01-community-rtx-5090-5950x/README.md:7",
@@ -59095,8 +59125,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1282",
-    "docs/DETAILS.md:1739"
+    "docs/DETAILS.md:1283",
+    "docs/DETAILS.md:1740"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -59298,7 +59328,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 23569,
+     "line": 23590,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -59379,7 +59409,7 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 23607,
+     "line": 23628,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -59457,7 +59487,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16191,
+     "line": 16196,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -59504,7 +59534,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1218"
+    "docs/DETAILS.md:1219"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -60874,7 +60904,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21295,
+     "line": 21316,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -60994,7 +61024,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 21212,
+     "line": 21233,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -61469,13 +61499,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15102,
+     "line": 15107,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 15116,
+     "line": 15121,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -61807,8 +61837,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1362",
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1363",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57"
    ],
    "first_commit": "4058aa782b",
@@ -61844,7 +61874,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1362"
+    "docs/DETAILS.md:1363"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -61887,7 +61917,7 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/AMD_HIP.md:314",
-    "docs/DETAILS.md:1304",
+    "docs/DETAILS.md:1305",
     "docs/TROUBLESHOOTING.md:252"
    ],
    "first_commit": "4058aa782b",
@@ -62168,25 +62198,25 @@
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 14719,
+     "line": 14724,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16207,
+     "line": 16212,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16479,
+     "line": 16484,
      "backend": "hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24263,
+     "line": 24284,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -62237,8 +62267,8 @@
    "launch_reads": [],
    "doc_mentions": [
     "docs/BATCHING.md:149",
-    "docs/DETAILS.md:1346",
-    "docs/DETAILS.md:1823",
+    "docs/DETAILS.md:1347",
+    "docs/DETAILS.md:1824",
     "docs/INTEL.md:429",
     "docs/bench-results/2026-10-05-community-arc-b65/benchy-v1/README.md:14",
     "docs/bench-results/2026-10-07-community-arc-b65-v01402/BUILD.md:109"
@@ -62263,13 +62293,13 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24816,
+     "line": 24837,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 24853,
+     "line": 24874,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -62423,7 +62453,7 @@
    ],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1507",
+    "docs/DETAILS.md:1508",
     "docs/NVIDIA_V100.md:57",
     "docs/NVIDIA_V100.md:80",
     "docs/RADEON_780M.md:87",
@@ -62691,8 +62721,8 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/release-notes-0.2.2.md:16",
-    "docs/STRIX_HALO.md:169"
+    "docs/STRIX_HALO.md:169",
+    "docs/release-notes-0.2.2.md:16"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -62981,7 +63011,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1289"
+    "docs/DETAILS.md:1290"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -64088,7 +64118,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1293"
+    "docs/DETAILS.md:1294"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -64156,7 +64186,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1749",
+    "docs/DETAILS.md:1750",
     "docs/release-notes-0.2.7.md:53"
    ],
    "first_commit": "4058aa782b",
@@ -64248,7 +64278,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16408,
+     "line": 16413,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -64282,7 +64312,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16405,
+     "line": 16410,
      "backend": "cuda-hip",
      "fn": "getenv"
     },
@@ -64302,7 +64332,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1564"
+    "docs/DETAILS.md:1565"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
@@ -64464,7 +64494,7 @@
    "reads": [
     {
      "file": "engine/src/program/generate.cpp",
-     "line": 16495,
+     "line": 16500,
      "backend": "cuda-hip",
      "fn": "getenv"
     }
@@ -64677,7 +64707,7 @@
    "launch_sets": [],
    "launch_reads": [],
    "doc_mentions": [
-    "docs/DETAILS.md:1366"
+    "docs/DETAILS.md:1367"
    ],
    "first_commit": "4058aa782b",
    "first_date": "2026-11-17",
