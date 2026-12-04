@@ -19663,7 +19663,8 @@ int main(int argc, char** argv) {
             strata::core::ConversationCache::Match taken = parked;   // the match whose image is restored: RAM's, or the SSD tier's
             // 2c: a conversation the background writer still holds is still in RAM: when it serves this prompt best it is taken
             // back as it is (waiting for the one write in flight, if it is that one) and its SSD copy dropped - no read.
-            if (spill_writer && stages.empty()) {
+            // (plan/0157: a split serve's whole sets too, under the flag; the restore below validates each stage)
+            if (spill_writer && (stages.empty() || spill_split)) {
                 const int64_t floor_tokens = std::max({resume, slot_tokens, parked.tokens});
                 int64_t held = 0;
                 spill_writer->for_each_held([&](const strata::core::SavedConversation& s) {
@@ -19728,16 +19729,19 @@ int main(int argc, char** argv) {
                             }
                             if (mlimits.size() != stages.size()) mlimits.clear();   // (the set cannot be read whole here)
                         }
-                        if (strata::core::conversation_session_read_limits(limits, ss, g, use_mtp ? &mtp.kv_state() : nullptr,
+                        // plan/0157: the tier decides a refused read (a RAM refusal keeps a split set listed for a later read, a file
+                        // that does not read back is gone); this call site drops only what it could never read here
+                        const bool readable = strata::core::conversation_session_read_limits(limits, ss, g, use_mtp ? &mtp.kv_state() : nullptr,
                                 (uint64_t) o.max_context, (uint64_t) std::max(o.prompt_cache, 1), why) &&
-                            spill.take_serial(sp.serial, *spill_id, limits, image, why,
-                                              stages.empty() ? nullptr : &mlimits))
+                                              (stages.empty() || mlimits.size() == stages.size());
+                        if (readable && spill.take_serial(sp.serial, *spill_id, limits, image, why,
+                                                          stages.empty() ? nullptr : &mlimits))
                             from_ssd = true;
-                        else
+                        else if (!readable)
                             spill.drop_serial(sp.serial);   // (limits that cannot be formed: the entry cannot be read here either)
                     } catch (const std::bad_alloc&) {
                         why = "not enough RAM to read it";
-                        spill.drop_serial(sp.serial);
+                        if (stages.empty()) spill.drop_serial(sp.serial);   // (a split set stays listed, as for any RAM refusal)
                     }
                     if (from_ssd) {
                         std::lock_guard<std::mutex> lk(spill_cost_mu);

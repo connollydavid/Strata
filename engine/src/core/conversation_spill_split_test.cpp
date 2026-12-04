@@ -222,8 +222,12 @@ static int identity_binds_each_member() {
         uint64_t serial = 0;
         RC_ASSERT(spill.put(split_image(tokens, {3, 7}), kId1, err, &serial));
         SavedConversation out;
+        // plan/0157: with the members' bounds, so the refusal is the identity's
+        //   (without them the tier refuses the call before any file is read)
+        std::vector<SessionReadLimits> mlimits(2);
         RC_ASSERT(
-            !spill.take_serial(serial, kId2, SessionReadLimits{}, out, err));   // only under its own identity
+            !spill.take_serial(serial, kId2, SessionReadLimits{}, out, err, &mlimits));   // only under its own identity
+        RC_ASSERT(err.find("fingerprint") != std::string::npos);   // (and for that reason)
         RC_ASSERT(spill.find(serial) == std::nullopt);
         fs::remove_all(dir);
     }));
@@ -293,7 +297,7 @@ void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); 
 void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
 void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
 
-// red today: a RAM-floor refusal on the top-level file drops the whole set
+// red before the harden: a RAM-floor refusal on the top-level file dropped the whole set
 //   (the tier's rule says a RAM refusal is not corruption; a failed parse sweeps).
 // fn ram_refusal_keeps_a_split_set( exercises: put, take_serial
 static int ram_refusal_keeps_a_split_set() {
@@ -314,7 +318,7 @@ static int ram_refusal_keeps_a_split_set() {
             limits.admit = [](uint64_t, std::string& w) { w = "not enough RAM (probe)"; return false; };
             std::vector<strata::core::SessionReadLimits> mlimits(2);
             RC_ASSERT(!spill.take_serial(serial, kId1, limits, out, err2, &mlimits));
-            RC_ASSERT(spill.size() == 1);    // (red today: the top file's refusal drops the listed set)
+            RC_ASSERT(spill.size() == 1);    // (was red: the top file's refusal dropped the listed set)
             RC_ASSERT(member_files(dir) == 4 && spill.bytes() > 0);   // (the persistent folder keeps its files: a restart finds it)
             RC_ASSERT(spill.take_serial(serial, kId1, strata::core::SessionReadLimits{}, out, err2, &mlimits));
             RC_ASSERT(out.stage_images.size() == 2);   // (RAM free again: it reads back whole)
@@ -324,7 +328,7 @@ static int ram_refusal_keeps_a_split_set() {
     }));
 }
 
-// red today: the manual pre-check and the reader's own ask fire the preflight
+// red before the harden: the manual pre-check and the reader's own ask fired the preflight
 //   twice per member file.
 // fn preflight_asked_once_per_file( exercises: put, take_serial
 static int preflight_asked_once_per_file() {
@@ -345,13 +349,13 @@ static int preflight_asked_once_per_file() {
             mlimits[1].admit = limits.admit;
             SavedConversation out;
             RC_ASSERT(spill.take_serial(serial, kId1, limits, out, err, &mlimits));
-            RC_ASSERT(admits == 3);   // the top file and two members, one ask each (today: 5)
+            RC_ASSERT(admits == 3);   // the top file and two members, one ask each (was 5)
         }
         fs::remove_all(dir);
     }));
 }
 
-// red today: a call without member bounds erases the entry from the list
+// red before the harden: a call without member bounds erased the entry from the list
 //   before the refusal (its files linger unlisted until close()).
 // fn missing_bounds_refused_before_the_entry_leaves( exercises: put, take_serial
 static int missing_bounds_refused_before_the_entry_leaves() {
@@ -377,7 +381,7 @@ static int missing_bounds_refused_before_the_entry_leaves() {
     }));
 }
 
-// red today: a one-stage entry's index file carries an 8-byte member tail.
+// red before the harden: a one-stage entry's index file carried an 8-byte member tail.
 // fn one_stage_index_has_no_member_tail( exercises: put
 static int one_stage_index_has_no_member_tail() {
     return to_exit(rc::check("one_stage_index_has_no_member_tail", [] {
@@ -399,9 +403,10 @@ static int one_stage_index_has_no_member_tail() {
     }));
 }
 
-// red today: put() copies the whole image only to clear stage_images, which
-//   session_file_write never reads.  The check arms the counting allocator
-//   around one put and asserts the copy does not show up.
+// red before the harden: put() copied the whole image only to clear
+//   stage_images, which session_file_write never reads (67,110,567 bytes for
+//   a 64 MiB image).  The check arms the counting allocator around one put
+//   and asserts the copy does not show up; the fixed put measures 1,687 bytes.
 // fn put_allocates_no_copy( exercises: put
 static int put_allocates_no_copy() {
     return to_exit(rc::check("put_allocates_no_copy", [] {
