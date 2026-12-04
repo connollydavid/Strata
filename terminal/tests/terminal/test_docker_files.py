@@ -339,7 +339,8 @@ class Document(unittest.TestCase):
         self.assertIn("Publishing the images (for maintainers)", doc)
 
 
-WORKFLOW_FILE = pathlib.Path(__file__).resolve().parents[2] / "../.github/workflows/docker-images.yml"
+import pathlib as _pl
+WORKFLOW_FILE = _pl.Path(__file__).resolve().parents[2] / "../.github/workflows/docker-images.yml"
 
 @unittest.skipUnless(WORKFLOW_FILE.exists(),
                      "docker-images.yml is absent on this line: the publishing lane belongs to the default branch")
