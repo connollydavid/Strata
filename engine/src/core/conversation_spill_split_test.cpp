@@ -85,7 +85,8 @@ static int put_lists_the_whole_set() {
                 RC_ASSERT(member_files(dir) == 3);
                 RC_ASSERT(spill.size() == 1);
                 SavedConversation out;
-                RC_ASSERT(spill.take_serial(serial, kId1, SessionReadLimits{}, out, err));
+                std::vector<strata::core::SessionReadLimits> mlimits(3);
+                RC_ASSERT(spill.take_serial(serial, kId1, SessionReadLimits{}, out, err, &mlimits));
                 RC_ASSERT(out.stage_images.size() == 2);
                 RC_ASSERT(out.stage_images[1].layer_hi == 7);
                 RC_ASSERT(member_files(dir) == 0);
@@ -112,7 +113,7 @@ static int write_failure_removes_every_member() {
         };
         const uint64_t before = spill.bytes();
         uint64_t serial = 0;
-        const bool ok = spill.put(img, kId1, err, &serial);
+        const bool ok = spill.put(img, kId1, err, &serial, opts);
         RC_ASSERT(calls >= 2);                          // every member is written
         RC_ASSERT(!ok);                                 // a fault in one member fails the set
         RC_ASSERT(!any_member(dir));                    // no member files stay behind
@@ -176,30 +177,36 @@ static int tier_disabled_refuses_everything() {
 static int adoption_skips_incomplete_member_sets() {
     return to_exit(rc::check("adoption_skips_incomplete_member_sets", [] {
         auto dir = fs::temp_directory_path() / "spill-split-test-adopt";
+        const fs::path persist_dir = dir / "fp-0000000000001111";   // kId1.model's persist_name
         fs::remove_all(dir);
-        ConversationSpill spill;
-        std::string err;
-        RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr));
-        RC_ASSERT(spill.persistent());
-        auto img = split_image(4000, {3, 7});
-        uint64_t serial = 0;
-        RC_ASSERT(spill.put(img, kId1, err, &serial));
-        // an orphan stage file, a crash before the commit record: the next
-        // open's adoption sweeps it, and what it adopts is whole
+        {
+            ConversationSpill spill;               // the first engine: it dies before the reopen
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr));
+            RC_ASSERT(spill.persistent());
+            auto img = split_image(4000, {3, 7});
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(img, kId1, err, &serial));
+            RC_ASSERT(member_files(dir) == 4);     // meta, top, 2 stages; the .lock is plumbing
+        }
+        // an orphan stage file, a crash before the commit record: it lands in
+        // the same persistent folder; the next open's adoption sweeps it, and
+        // what it adopts is whole
         size_t orphan_bytes = 0;
         std::string werr;
         RC_ASSERT(strata::core::session_file_write(
-                      (dir / "orphan-stage.s1.conv").string(), image(50), kId1, orphan_bytes, werr));
+                      (persist_dir / "conv-999999.s1.session").string(), image(50), kId1, orphan_bytes, werr));
         ConversationSpill reopened;
+        std::string err;
         size_t adopted = 0;
         RC_ASSERT(reopened.open(dir, 1 << 30, err, nullptr, &kId1, &adopted));
         RC_ASSERT(adopted == 1);
-        RC_ASSERT(member_files(dir) == 2);   // the adopted set's file + meta
+        RC_ASSERT(!fs::exists(persist_dir / "conv-999999.s1.session"));   // the orphan is swept
+        RC_ASSERT(member_files(dir) == 4);   // the whole adopted set: meta, top, 2 stages
         fs::remove_all(dir);
     }));
 }
 
-// obligation: guarantee-IdentityPerMember
 // fn identity_binds_each_member( exercises: take_serial
 static int identity_binds_each_member() {
     return to_exit(rc::check("identity_binds_each_member", []() {

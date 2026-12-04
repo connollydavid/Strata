@@ -14178,7 +14178,11 @@ int main(int argc, char** argv) {
         strata::core::ConversationSpill spill;
         std::optional<strata::core::SessionFileIdentity> spill_id;
         strata::core::SpillCost spill_cost;   // only conversations whose re-read costs more than the disk round trip go there
-        if (conversations.enabled() && stages.empty() && o.conversation_spill_mib != 0) {
+        // plan/0156: the split-image phase (STRATA_SPILL_SPLIT=1): a layer
+        // split's parked images are written as whole sets (one member file per
+        // stage plus the top-level commit record) instead of being dropped.
+        const bool spill_split = [] { const char* v = std::getenv("STRATA_SPILL_SPLIT"); return v && v[0] == '1'; }();
+        if (conversations.enabled() && (stages.empty() || spill_split) && o.conversation_spill_mib != 0) {
             std::filesystem::path root;
             if (!o.conversation_spill_dir.empty()) {
                 root = o.conversation_spill_dir;
@@ -14231,7 +14235,8 @@ int main(int argc, char** argv) {
         // On the serve thread: whether `img` goes to the SSD tier at all - the tier is on, one stage, the cost rule says it pays -
         // and the model's identity is known (it is fingerprinted once, here, never on the writer thread).
         auto spill_ready = [&](const strata::core::SavedConversation& img, const char* why) -> bool {
-            if (!spill.enabled() || !img.stage_images.empty()) return false;
+            if (!spill.enabled()) return false;
+            if (!img.stage_images.empty()) return spill_split;   // (plan/0156: whole sets only under the flag)
             const int64_t tokens = (int64_t) img.live.ids.size();
             const uint64_t bytes = (uint64_t) img.bytes();
             {
@@ -19687,7 +19692,7 @@ int main(int argc, char** argv) {
                 }   // (the other written ones are freed here: they are on the SSD tier)
             }
             spill_reclaim();   // what the writer finished meanwhile is on the SSD tier: its RAM goes back before this request parks
-            if (!from_ssd && spill.enabled() && spill.size() > 0 && stages.empty()) {
+            if (!from_ssd && spill.enabled() && spill.size() > 0 && (stages.empty() || spill_split)) {
                 const auto sp = spill.best(ids, req_imgs, want_cvec);
                 const auto sp_entry = sp.tokens > 0 ? spill.find(sp.serial) : std::nullopt;
                 if (sp_entry && sp.tokens > std::max({resume, slot_tokens, parked.tokens}) && spill_id) {
@@ -19708,9 +19713,25 @@ int main(int argc, char** argv) {
                                 std::to_string((long long) o.conversation_cache_min_free_mib) + " MiB needed, " + ram_note(mem) + ")";
                             return false;
                         };
+                        std::vector<strata::core::SessionReadLimits> mlimits;
+                        if (!stages.empty()) {
+                            // plan/0156: member k is stage k, each under its own
+                            // session's bounds (the draft: the last stage's)
+                            for (size_t i = 0; i < stages.size(); ++i) {
+                                strata::core::SessionReadLimits lk;
+                                std::string lwhy;
+                                if (strata::core::conversation_session_read_limits(
+                                        lk, stages[i]->ss, g,
+                                        use_mtp && !mtp_first && i + 1 == stages.size() ? &mtp.kv_state() : nullptr,
+                                        (uint64_t) o.max_context, (uint64_t) std::max(o.prompt_cache, 1), lwhy))
+                                    mlimits.push_back(std::move(lk));
+                            }
+                            if (mlimits.size() != stages.size()) mlimits.clear();   // (the set cannot be read whole here)
+                        }
                         if (strata::core::conversation_session_read_limits(limits, ss, g, use_mtp ? &mtp.kv_state() : nullptr,
                                 (uint64_t) o.max_context, (uint64_t) std::max(o.prompt_cache, 1), why) &&
-                            spill.take_serial(sp.serial, *spill_id, limits, image, why))
+                            spill.take_serial(sp.serial, *spill_id, limits, image, why,
+                                              stages.empty() ? nullptr : &mlimits))
                             from_ssd = true;
                         else
                             spill.drop_serial(sp.serial);   // (limits that cannot be formed: the entry cannot be read here either)
