@@ -14236,7 +14236,7 @@ int main(int argc, char** argv) {
         // and the model's identity is known (it is fingerprinted once, here, never on the writer thread).
         auto spill_ready = [&](const strata::core::SavedConversation& img, const char* why) -> bool {
             if (!spill.enabled()) return false;
-            if (!img.stage_images.empty()) return spill_split;   // (plan/0156: whole sets only under the flag)
+            if (!img.stage_images.empty()) return spill_split;   // (whole sets only under the flag)
             const int64_t tokens = (int64_t) img.live.ids.size();
             const uint64_t bytes = (uint64_t) img.bytes();
             {

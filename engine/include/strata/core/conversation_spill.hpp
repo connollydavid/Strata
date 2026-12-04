@@ -715,7 +715,7 @@ private:
                 for (const auto& sf : f.e.stages) if (p == sf) { member_of_adopted = true; break; }
                 if (member_of_adopted) break;
             }
-            if (member_of_adopted) continue;   // (plan/0156: a stage member of an adopted set is not an orphan)
+            if (member_of_adopted) continue;   // (a stage member of an adopted set is not an orphan)
             uint64_t serial = 0;
             const bool listed = (p.extension() == ".meta" || p.extension() == ".session") && serial_of(p, serial) &&
                                 std::find(seen.begin(), seen.end(), serial) != seen.end();
@@ -735,7 +735,7 @@ private:
         std::error_code ec;
         std::filesystem::remove(meta_path(entries_.at(i).file), ec);
         std::filesystem::remove(entries_.at(i).file, ec);
-        for (const auto& sf : entries_.at(i).stages) std::filesystem::remove(sf, ec);   // (plan/0156: the whole set)
+        for (const auto& sf : entries_.at(i).stages) std::filesystem::remove(sf, ec);   // (the whole set)
         budget_.drop(entries_[i].bytes);
         entries_.erase(entries_.begin() + (std::ptrdiff_t) i);
     }
