@@ -6,13 +6,16 @@
 // any red one is the phase's own work.  Determinism: the lane runs with
 // RC_PARAMS="seed=0 maxSuccess=25".
 //
-// obligations: dispositioned in engine/spec/conversation-spill.allium.obligations
+// obligations: dispositioned in engine/spec/conversation-spill.obligations
 #include <rapidcheck.h>
 
 #include "strata/core/conversation_spill.hpp"
 #include "strata/core/conversation_file.hpp"
 
+#include <atomic>
 #include <cerrno>
+#include <cstdlib>
+#include <new>
 #include <cstdio>
 #include <filesystem>
 #include <vector>
@@ -173,9 +176,9 @@ static int tier_disabled_refuses_everything() {
 }
 
 // obligation: rule-success.AdoptCompleteSets, rule-failure.SweepOrphans
-// fn adoption_skips_incomplete_member_sets( exercises: open, put, session_file_write
-static int adoption_skips_incomplete_member_sets() {
-    return to_exit(rc::check("adoption_skips_incomplete_member_sets", [] {
+// fn adoption_sweeps_orphan_members( exercises: open, put, session_file_write
+static int adoption_sweeps_orphan_members() {
+    return to_exit(rc::check("adoption_sweeps_orphan_members", [] {
         auto dir = fs::temp_directory_path() / "spill-split-test-adopt";
         const fs::path persist_dir = dir / "fp-0000000000001111";   // kId1.model's persist_name
         fs::remove_all(dir);
@@ -261,13 +264,255 @@ static int oversized_sets_are_refused() {
         std::string err2;
         uint64_t serial = 0;
         const auto probe = split_image(4000, {3, 7});
-        std::fprintf(stderr, "debug: probe bytes=%zu cap=%u\n", probe.bytes(), unsigned(1 << 13));
         RC_ASSERT(!spill.put(probe, kId1, err2, &serial));
-        std::fprintf(stderr, "debug: put refused, err2=<%s>\n", err2.c_str());
         RC_ASSERT(spill.size() == 0);
         RC_ASSERT(member_files(dir) == 0);
-        for (const auto& f : fs::recursive_directory_iterator(dir))
-            std::fprintf(stderr, "debug: on-disk %s\n", f.path().string().c_str());
+        fs::remove_all(dir);
+    }));
+}
+
+// plan/0157: the red-first properties for the fast path, the kept sets, the
+// one-stage index and the no-copy write.  The counting allocator arms around
+// one call (the no-copy check); the rest is the file's own put/take idiom.
+
+namespace alloc_probe {
+std::atomic<size_t> bytes{0};
+thread_local bool armed = false;
+inline void add(std::size_t n) { if (armed) bytes += n; }
+}
+void* operator new(std::size_t n) { alloc_probe::add(n); return std::malloc(n ? n : 1); }
+void* operator new[](std::size_t n) { alloc_probe::add(n); return std::malloc(n ? n : 1); }
+void* operator new(std::size_t n, const std::nothrow_t&) noexcept { alloc_probe::add(n); return std::malloc(n ? n : 1); }
+void* operator new[](std::size_t n, const std::nothrow_t&) noexcept { alloc_probe::add(n); return std::malloc(n ? n : 1); }
+void* operator new(std::size_t n, std::align_val_t a) { alloc_probe::add(n); return std::aligned_alloc((std::size_t) a, (n + (std::size_t) a - 1) / (std::size_t) a * (std::size_t) a); }
+void* operator new[](std::size_t n, std::align_val_t a) { alloc_probe::add(n); return std::aligned_alloc((std::size_t) a, (n + (std::size_t) a - 1) / (std::size_t) a * (std::size_t) a); }
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete[](void* p) noexcept { std::free(p); }
+void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
+
+// red today: a RAM-floor refusal on the top-level file drops the whole set
+//   (the tier's rule says a RAM refusal is not corruption; a failed parse sweeps).
+// fn ram_refusal_keeps_a_split_set( exercises: put, take_serial
+static int ram_refusal_keeps_a_split_set() {
+    return to_exit(rc::check("ram_refusal_keeps_a_split_set", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-ram-keep";
+        fs::remove_all(dir);
+        const fs::path pdir = dir / "fp-0000000000001111";
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &serial));
+            RC_ASSERT(member_files(dir) == 4);
+            SavedConversation out;
+            std::string err2;
+            strata::core::SessionReadLimits limits;
+            limits.admit = [](uint64_t, std::string& w) { w = "not enough RAM (probe)"; return false; };
+            std::vector<strata::core::SessionReadLimits> mlimits(2);
+            RC_ASSERT(!spill.take_serial(serial, kId1, limits, out, err2, &mlimits));
+            RC_ASSERT(spill.size() == 1);    // (red today: the top file's refusal drops the listed set)
+            RC_ASSERT(member_files(dir) == 4 && spill.bytes() > 0);   // (the persistent folder keeps its files: a restart finds it)
+            RC_ASSERT(spill.take_serial(serial, kId1, strata::core::SessionReadLimits{}, out, err2, &mlimits));
+            RC_ASSERT(out.stage_images.size() == 2);   // (RAM free again: it reads back whole)
+            RC_ASSERT(spill.size() == 1 && member_files(dir) == 4);   // (and stays listed with its files)
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// red today: the manual pre-check and the reader's own ask fire the preflight
+//   twice per member file.
+// fn preflight_asked_once_per_file( exercises: put, take_serial
+static int preflight_asked_once_per_file() {
+    return to_exit(rc::check("preflight_asked_once_per_file", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-preflight";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err));
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &serial));
+            int admits = 0;
+            strata::core::SessionReadLimits limits;
+            limits.admit = [&](uint64_t, std::string&) { ++admits; return true; };
+            std::vector<strata::core::SessionReadLimits> mlimits(2);
+            mlimits[0].admit = limits.admit;
+            mlimits[1].admit = limits.admit;
+            SavedConversation out;
+            RC_ASSERT(spill.take_serial(serial, kId1, limits, out, err, &mlimits));
+            RC_ASSERT(admits == 3);   // the top file and two members, one ask each (today: 5)
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// red today: a call without member bounds erases the entry from the list
+//   before the refusal (its files linger unlisted until close()).
+// fn missing_bounds_refused_before_the_entry_leaves( exercises: put, take_serial
+static int missing_bounds_refused_before_the_entry_leaves() {
+    return to_exit(rc::check("missing_bounds_refused_before_the_entry_leaves", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-nolimits";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err));
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &serial));
+            const uint64_t bytes_before = spill.bytes();
+            SavedConversation out;
+            RC_ASSERT(!spill.take_serial(serial, kId1, strata::core::SessionReadLimits{}, out, err, nullptr));
+            RC_ASSERT(spill.size() == 1);
+            RC_ASSERT(spill.bytes() == bytes_before);
+            std::vector<strata::core::SessionReadLimits> mlimits(2);
+            RC_ASSERT(spill.take_serial(serial, kId1, strata::core::SessionReadLimits{}, out, err, &mlimits));
+            RC_ASSERT(member_files(dir) == 0);
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// red today: a one-stage entry's index file carries an 8-byte member tail.
+// fn one_stage_index_has_no_member_tail( exercises: put
+static int one_stage_index_has_no_member_tail() {
+    return to_exit(rc::check("one_stage_index_has_no_member_tail", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-meta";
+        fs::remove_all(dir);
+        const fs::path pdir = dir / "fp-0000000000001111";
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            RC_ASSERT(spill.put(image(4), kId1, err));
+            // the index layout of 0.2.24: magic, model, config, steering, the top
+            // file's size, the token stub (ids, the image-key count), the checkpoints
+            const size_t stock = 4 + 8 + 8 + 1 + 8 + (8 + 4 * 4) + 8 + 8;
+            std::error_code e2;
+            RC_ASSERT(std::filesystem::file_size(pdir / "conv-1.meta", e2) == stock && !e2);
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// red today: put() copies the whole image only to clear stage_images, which
+//   session_file_write never reads.  The check arms the counting allocator
+//   around one put and asserts the copy does not show up.
+// fn put_allocates_no_copy( exercises: put
+static int put_allocates_no_copy() {
+    return to_exit(rc::check("put_allocates_no_copy", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-nocopy";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err));
+            SavedConversation big = image(4);
+            big.live.gdn.assign(64u << 20, 3);   // 64 MiB of running state
+            strata::core::SessionWriteOptions opts;
+            opts.durable = false;   // (this check counts allocations, not durability)
+            uint64_t serial = 0;
+            alloc_probe::bytes.store(0);
+            alloc_probe::armed = true;
+            const bool ok = spill.put(big, kId1, err, &serial, opts);
+            alloc_probe::armed = false;
+            RC_ASSERT(ok);
+            const std::size_t used = alloc_probe::bytes.load();
+            if (used >= (32u << 20))
+                std::fprintf(stderr, "put of a 64 MiB image allocated %zu bytes\n", used);
+            RC_ASSERT(used < (32u << 20));
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// expected green today (a guard): a listed member missing means the whole set
+//   goes at the next start - the case the orphan property's name promised.
+// fn adoption_sweeps_an_incomplete_set( exercises: put, open
+static int adoption_sweeps_an_incomplete_set() {
+    return to_exit(rc::check("adoption_sweeps_an_incomplete_set", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-incomplete";
+        fs::remove_all(dir);
+        const fs::path pdir = dir / "fp-0000000000001111";
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err));
+            RC_ASSERT(member_files(dir) == 4);
+            spill.close();
+            std::error_code e2;
+            fs::remove(pdir / "conv-1.s2.session", e2);   // crash damage: one listed member lost
+            RC_ASSERT(!e2);
+        }
+        {
+            ConversationSpill spill;
+            std::string err;
+            size_t adopted = 0;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, &adopted) && adopted == 0);
+            RC_ASSERT(!fs::exists(pdir / "conv-1.session") && !fs::exists(pdir / "conv-1.s1.session") &&
+                      !fs::exists(pdir / "conv-1.meta"));
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// expected green (a guard): each member file is read under its own session's
+//   carve; a wrong range for one member refuses and sweeps the set.
+// fn member_bounds_bind_each_stage( exercises: put, take_serial
+static int member_bounds_bind_each_stage() {
+    return to_exit(rc::check("member_bounds_bind_each_stage", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-bounds";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err));
+            auto range = [](int64_t lo, int64_t hi) {
+                strata::core::SessionReadLimits lk;
+                lk.layer_range = std::pair<int64_t, int64_t>{lo, hi};
+                return lk;
+            };
+            uint64_t s2 = 0;
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &s2));
+            std::vector<strata::core::SessionReadLimits> good{range(0, 3), range(3, 7)};
+            SavedConversation out;
+            RC_ASSERT(spill.take_serial(s2, kId1, strata::core::SessionReadLimits{}, out, err, &good));
+            RC_ASSERT(out.stage_images.size() == 2 && out.stage_images[1].layer_hi == 7);
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &s2));
+            std::vector<strata::core::SessionReadLimits> wrong{range(0, 3), range(0, 3)};   // member 2's carve is [3,7)
+            RC_ASSERT(!spill.take_serial(s2, kId1, strata::core::SessionReadLimits{}, out, err, &wrong));
+            RC_ASSERT(spill.size() == 0 && member_files(dir) == 0);
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// expected green (a guard): a member file that does not parse sweeps the set,
+//   files included - the whole-set drop, as for the top level today.
+// fn a_failed_parse_sweeps_the_whole_set( exercises: put, take_serial
+static int a_failed_parse_sweeps_the_whole_set() {
+    return to_exit(rc::check("a_failed_parse_sweeps_the_whole_set", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-parse";
+        fs::remove_all(dir);
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err));
+            uint64_t serial = 0;
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err, &serial));
+            std::error_code e2;
+            fs::resize_file(spill.dir() / "conv-1.s2.session", 9, e2);   // crash damage mid-file
+            RC_ASSERT(!e2);
+            SavedConversation out;
+            std::vector<strata::core::SessionReadLimits> mlimits(2);
+            RC_ASSERT(!spill.take_serial(serial, kId1, strata::core::SessionReadLimits{}, out, err, &mlimits));
+            RC_ASSERT(spill.size() == 0 && member_files(dir) == 0);
+        }
         fs::remove_all(dir);
     }));
 }
@@ -280,10 +525,18 @@ int main() {
         {"whole_set_lifecycle_holds_under_random_ops", whole_set_lifecycle_holds_under_random_ops},
         {"cost_rule_refuses_unworth", cost_rule_refuses_unworth},
         {"tier_disabled_refuses_everything", tier_disabled_refuses_everything},
-        {"adoption_skips_incomplete_member_sets", adoption_skips_incomplete_member_sets},
+        {"adoption_sweeps_orphan_members", adoption_sweeps_orphan_members},
         {"identity_binds_each_member", identity_binds_each_member},
         {"clear_drops_every_entry", clear_drops_every_entry},
         {"oversized_sets_are_refused", oversized_sets_are_refused},
+        {"ram_refusal_keeps_a_split_set", ram_refusal_keeps_a_split_set},
+        {"preflight_asked_once_per_file", preflight_asked_once_per_file},
+        {"missing_bounds_refused_before_the_entry_leaves", missing_bounds_refused_before_the_entry_leaves},
+        {"one_stage_index_has_no_member_tail", one_stage_index_has_no_member_tail},
+        {"put_allocates_no_copy", put_allocates_no_copy},
+        {"adoption_sweeps_an_incomplete_set", adoption_sweeps_an_incomplete_set},
+        {"member_bounds_bind_each_stage", member_bounds_bind_each_stage},
+        {"a_failed_parse_sweeps_the_whole_set", a_failed_parse_sweeps_the_whole_set},
     };
     int red = 0;
     for (const auto& t : tests) {

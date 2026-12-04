@@ -3,15 +3,15 @@
 # RapidCheck property that drives it, exercises= the symbols its body drives;
 # 3 properties are red by design at the #tests-red stage (whole-set writes,
 # per-member faults and adoption sweeps are the split phase to implement).
-rule-entity-creation.AdoptCompleteSets.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-failure.AdoptCompleteSets.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-failure.ReadKept.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-failure.ReadKept.2 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-failure.SweepOrphans.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-success.AdoptCompleteSets => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-success.ReadKept => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-rule-success.SweepOrphans => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
-transition-edge.Entry.reading.listed => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-entity-creation.AdoptCompleteSets.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-failure.AdoptCompleteSets.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-failure.ReadKept.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-failure.ReadKept.2 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-failure.SweepOrphans.1 => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-success.AdoptCompleteSets => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-success.ReadKept => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+rule-success.SweepOrphans => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
+transition-edge.Entry.reading.listed => test:adoption_sweeps_orphan_members exercises=open,put,session_file_write
 rule-failure.ClearOnPoison.1 => test:clear_drops_every_entry exercises=put,clear
 rule-success.ClearOnPoison => test:clear_drops_every_entry exercises=put,clear
 derived.Entry.is_worth => test:cost_rule_refuses_unworth exercises=worth
