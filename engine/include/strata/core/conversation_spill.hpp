@@ -566,8 +566,7 @@ private:
     }
     static bool meta_write(const std::filesystem::path& f, const Entry& e, const SessionFileIdentity& id, uint64_t top_bytes) {
         // A split entry's index says so in its magic, so an engine without the split tier refuses it at adoption instead of
-        // listing the top file as a one-stage entry and sweeping its members as orphans (Niko1221/Strata#6288 at d76e1627:
-        // engine/include/strata/core/conversation_spill.hpp:524-525).
+        // listing the top file as a one-stage entry and sweeping its members as orphans.
         std::string b = e.stages.empty() ? "SPM1" : "SPM2";
         put_pod(b, id.model); put_pod(b, id.config);
         put_pod(b, (uint8_t) e.cvec); put_pod(b, top_bytes);   // the top-level FILE's size (the size verifier's target)
@@ -652,8 +651,7 @@ private:
                     std::fclose(fp);
                 } else good = false;
                 Rd r{b};
-                // the magic chooses the layout: SPM1 is the one-stage record exactly, SPM2 a split entry with its member
-                // table (Niko1221/Strata#6288 at d76e1627: engine/include/strata/core/conversation_spill.hpp:600-601)
+                // the magic chooses the layout: SPM1 is the one-stage record exactly, SPM2 a split entry with its member table
                 const bool split_magic = b.compare(0, 4, "SPM2") == 0;
                 good = good && (split_magic || b.compare(0, 4, "SPM1") == 0);
                 if (good) {
@@ -700,7 +698,8 @@ private:
                             if (good) f.e.bytes += t;   // the entry's bytes are the whole set
                         }
                     }
-                    if (good && r.at != b.size()) good = false;   // (SPM1: the one-stage body; SPM2: body and table, no more)
+                    // a record ends where its body does: SPM1 is the one-stage body, SPM2 adds its table
+                    if (good && r.at != b.size()) good = false;
                 }
                 if (good) { f.e.serial = serial; f.e.file = sess; f.t = fs::last_write_time(p, e2); good = !e2; }
             }
@@ -735,7 +734,7 @@ private:
         std::error_code ec;
         std::filesystem::remove(meta_path(entries_.at(i).file), ec);
         std::filesystem::remove(entries_.at(i).file, ec);
-        for (const auto& sf : entries_.at(i).stages) std::filesystem::remove(sf, ec);   // (the whole set)
+        for (const auto& sf : entries_.at(i).stages) std::filesystem::remove(sf, ec);
         budget_.drop(entries_[i].bytes);
         entries_.erase(entries_.begin() + (std::ptrdiff_t) i);
     }

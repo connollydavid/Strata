@@ -583,9 +583,9 @@ static int ram_refusal_drops_a_split_set_in_a_process_folder() {
     }));
 }
 
-// the index's magic (Niko1221/Strata#6288): a split entry's record says so,
-//   so an engine without the split tier refuses it at adoption; a one-stage
-//   record keeps the single-stage magic and layout.
+// the index's magic: a split entry's record says so, so an engine without the
+//   split tier refuses it at adoption; a one-stage record keeps the single-stage
+//   magic and layout.
 // fn split_index_carries_the_split_magic( exercises: put, open
 static int split_index_carries_the_split_magic() {
     return to_exit(rc::check("split_index_carries_the_split_magic", [] {
