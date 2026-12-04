@@ -1,0 +1,164 @@
+-- allium: 3
+-- The conversation spill tier: parked conversations the RAM tier evicts or cannot
+-- hold are written to disk as complete sets and read back whole (distilled from
+-- engine/src/core/conversation_spill.hpp at engine 0.1.72, extended with the
+-- split-image phase; plan/0156).
+
+config {
+    per_file_margin: Integer = 1
+    worth_margin: Integer = 2
+}
+
+entity Tier {
+    cap: Integer
+    used: Integer
+    reserved: Integer
+    entries: List<Entry> with tier = this
+    open: Boolean
+    split_enabled: Boolean
+}
+
+entity Entry {
+    tier: Tier
+    serial: Integer
+    total_bytes: Integer
+    tokens: Integer
+    members: List<Member> with entry = this
+    reread_cost: Integer
+    round_trip_cost: Integer
+    status: reserved | writing | listed | reading | dropped
+
+    transitions status {
+        reserved -> writing
+        reserved -> dropped
+        writing -> listed
+        writing -> dropped
+        listed -> reading
+        listed -> dropped
+        reading -> listed
+        reading -> dropped
+        terminal: dropped
+    }
+}
+
+entity Member {
+    entry: Entry
+    role: top_level | stage
+    stage_index: Integer when role = stage
+    lo: Integer
+    hi: Integer
+    file_present: Boolean
+}
+
+-- An evicted image enters the tier as a candidate first; the cost rule and
+-- the budget rule then decide between the disk and the drop.
+rule AdmitCandidate {
+    when: entry: Entry.created
+    ensures: entry.status = reserved
+}
+
+-- The cost rule: a conversation goes to the SSD tier only when reading it back
+-- is dearer, by the worth margin, than the disk round trip of its set.
+rule RefuseUnworthIt {
+    when: entry: Entry.status becomes reserved
+    requires: entry.reread_cost <= worth_margin * entry.round_trip_cost
+    ensures: entry.status = dropped
+}
+
+rule AdmitToWrite {
+    when: entry: Entry.status becomes reserved
+    requires: entry.reread_cost > worth_margin * entry.round_trip_cost
+    requires: entry.tier.used + entry.tier.reserved + entry.total_bytes <= entry.tier.cap
+    ensures: entry.tier.reserved = entry.tier.reserved + entry.total_bytes
+    ensures: entry.status = writing
+}
+
+rule RefuseTooLargeForTier {
+    when: entry: Entry.status becomes reserved
+    requires: entry.total_bytes > entry.tier.cap
+    ensures: entry.status = dropped
+}
+
+-- Stages first, the top-level member last; the entry lists only once the
+-- top-level file exists, and a failure at any member removes every member
+-- and returns the reservation.
+rule ListAfterAllMembers {
+    when: entry: Entry.status transitions_to writing
+    requires: entry.members.all(m => m.file_present)
+    ensures:
+        for m in entry.members:
+            m.file_present = true
+    ensures: entry.status = listed
+    ensures: entry.tier.used = entry.tier.used + entry.total_bytes
+    ensures: entry.tier.reserved = entry.tier.reserved - entry.total_bytes
+}
+
+rule WriteFailed {
+    when: entry: Entry.status transitions_to writing
+    requires: entry.members.any(m => not m.file_present)
+    ensures:
+        for m in entry.members:
+            m.file_present = false
+    ensures: entry.status = dropped
+    ensures: entry.tier.reserved = entry.tier.reserved - entry.total_bytes
+}
+
+-- Reading back: any failure drops the whole set and leaves the caller's
+-- image unchanged.
+rule ReadBackWhole {
+    when: entry: Entry.status becomes listed
+    ensures: entry.status = reading
+}
+
+rule ReadCompleted {
+    when: entry: Entry.status transitions_to reading
+    requires: entry.members.all(m => m.file_present)
+    ensures: entry.status = listed
+}
+
+rule ReadFailed {
+    when: entry: Entry.status transitions_to reading
+    requires: entry.members.any(m => not m.file_present)
+    ensures: entry.status = dropped
+}
+
+-- The whole set leaves together, whatever drops it.
+rule DropWholeSet {
+    when: entry: Entry.status becomes listed
+    requires: entry.tier.used + entry.total_bytes > entry.tier.cap
+    ensures: entry.status = dropped
+}
+
+invariant ListedImpliesComplete {
+    for entry in Entries where entry.status = listed:
+        entry.members.all(m => m.file_present)
+}
+
+invariant BudgetBounded {
+    for tier in Tiers:
+        tier.used + tier.reserved <= tier.cap
+}
+
+invariant ReservationReturned {
+    for entry in Entries where entry.status = dropped:
+        entry.tier.reserved = 0
+}
+
+surface SpillTierAPI {
+    facing serve_loop: ServeLoop
+    context tier: Tier where open = true
+
+    exposes:
+        tier.entries.count
+        tier.used
+
+    provides:
+        SpillEvicted(serve_loop, entry)
+            when tier.split_enabled and entry.status = writing
+        ReadBack(serve_loop, serial)
+            when entry.status = listed
+
+    @guarantee WholeSetLifecycle
+        -- An entry's members are written and removed together; a failure at
+        -- any member leaves nothing behind and returns the reservation.
+}
