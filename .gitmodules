@@ -1,0 +1,3 @@
+[submodule "engine/third_party/rapidcheck"]
+	path = engine/third_party/rapidcheck
+	url = https://github.com/emil-e/rapidcheck

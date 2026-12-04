@@ -1,0 +1,68 @@
+# Obligations for engine/spec/conversation-spill.allium.
+# Generated from allium plan (plan/0156).  Each test: disposition names the
+# RapidCheck property that drives it, exercises= the symbols its body drives;
+# 3 properties are red by design at the #tests-red stage (whole-set writes,
+# per-member faults and adoption sweeps are the split phase to implement).
+rule-entity-creation.AdoptCompleteSets.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-failure.AdoptCompleteSets.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-failure.ReadKept.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-failure.ReadKept.2 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-failure.SweepOrphans.1 => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-success.AdoptCompleteSets => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-success.ReadKept => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-success.SweepOrphans => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+transition-edge.Entry.reading.listed => test:adoption_skips_incomplete_member_sets exercises=open,put,session_file_write
+rule-failure.ClearOnPoison.1 => test:clear_drops_every_entry exercises=put,clear
+rule-success.ClearOnPoison => test:clear_drops_every_entry exercises=put,clear
+derived.Entry.is_worth => test:cost_rule_refuses_unworth exercises=worth
+rule-failure.RefuseUnworthIt.1 => test:cost_rule_refuses_unworth exercises=worth
+rule-success.RefuseUnworthIt => test:cost_rule_refuses_unworth exercises=worth
+transition-edge.Entry.candidate.dropped => test:cost_rule_refuses_unworth exercises=worth
+rule-failure.ReadFailed.1 => test:identity_binds_each_member exercises=take_serial
+rule-success.ReadFailed => test:identity_binds_each_member exercises=take_serial
+transition-edge.Entry.reading.dropped => test:identity_binds_each_member exercises=take_serial
+rule-failure.RefuseTooLargeForTier.1 => test:oversized_sets_are_refused exercises=put,open
+rule-success.RefuseTooLargeForTier => test:oversized_sets_are_refused exercises=put,open
+invariant.ListedImpliesComplete => test:put_lists_the_whole_set exercises=put,take_serial
+rule-failure.ListAfterAllMembers.1 => test:put_lists_the_whole_set exercises=put,take_serial
+rule-failure.ReadConsumed.1 => test:put_lists_the_whole_set exercises=put,take_serial
+rule-failure.ReadConsumed.2 => test:put_lists_the_whole_set exercises=put,take_serial
+rule-success.CandidateArrived => test:put_lists_the_whole_set exercises=put,take_serial
+rule-success.ListAfterAllMembers => test:put_lists_the_whole_set exercises=put,take_serial
+rule-success.ReadBackWhole => test:put_lists_the_whole_set exercises=put,take_serial
+rule-success.ReadConsumed => test:put_lists_the_whole_set exercises=put,take_serial
+transition-edge.Entry.listed.reading => test:put_lists_the_whole_set exercises=put,take_serial
+transition-edge.Entry.writing.listed => test:put_lists_the_whole_set exercises=put,take_serial
+config-default.min_learn_tokens => structural
+config-default.per_file_margin => structural
+config-default.worth_margin => structural
+entity-fields.Entry => structural
+entity-fields.Identity => structural
+entity-fields.Member => structural
+entity-fields.Tier => structural
+entity-relationship.Entry.members => structural
+entity-relationship.Tier.entries => structural
+projection.Tier.listed => structural
+surface-actor.SpillTierAPI => structural
+surface-exposure.SpillTierAPI => structural
+when-presence.Member.stage_index => structural
+surface-provides.SpillTierAPI => test:tier_disabled_refuses_everything exercises=put
+derived.Tier.free => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+invariant.BudgetBounded => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+invariant.OneEntryPerConversationAtMost => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-failure.AdmitToWrite.1 => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-failure.AdmitToWrite.2 => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-failure.EvictLeastRecentlyUsed.1 => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-failure.ExtendReplacesGrown.1 => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-success.AdmitToWrite => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-success.EvictLeastRecentlyUsed => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-success.ExtendReplacesGrown => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+rule-success.SupersededByGrowth => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+transition-edge.Entry.candidate.writing => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+transition-edge.Entry.listed.dropped => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+transition-rejected.Entry.status => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+transition-terminal.Entry.status => test:whole_set_lifecycle_holds_under_random_ops exercises=put
+invariant.ReservationReturned => test:write_failure_removes_every_member exercises=put
+rule-failure.WriteFailed.1 => test:write_failure_removes_every_member exercises=put
+rule-success.WriteFailed => test:write_failure_removes_every_member exercises=put
+transition-edge.Entry.writing.dropped => test:write_failure_removes_every_member exercises=put

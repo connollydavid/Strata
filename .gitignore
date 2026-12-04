@@ -126,3 +126,4 @@ node_modules/
 /.venv-build/
 !/run-ud_v31_iq4xs.sh
 !/strata-ud_v31_iq4xs.json
+.allium-loop/
