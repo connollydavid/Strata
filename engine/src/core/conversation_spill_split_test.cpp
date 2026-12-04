@@ -18,6 +18,7 @@
 #include <new>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -63,6 +64,18 @@ int member_files(const fs::path& dir) {
 }
 
 bool any_member(const fs::path& dir) { return member_files(dir) > 0; }
+
+std::string meta_magic(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    char m[4]{};
+    in.read(m, 4);
+    return std::string(m, 4);
+}
+
+void set_meta_magic(const fs::path& p, const char* magic) {
+    std::fstream f(p, std::ios::in | std::ios::out | std::ios::binary);
+    f.write(magic, 4);
+}
 
 int to_exit(bool passed) { return passed ? 0 : 1; }
 
@@ -577,6 +590,100 @@ static int ram_refusal_drops_a_split_set_in_a_process_folder() {
     }));
 }
 
+// the index's magic (Niko1221/Strata#6288): a split entry's record says so,
+//   so an engine without the split tier refuses it at adoption; a one-stage
+//   record keeps the single-stage magic and layout.
+// fn split_index_carries_the_split_magic( exercises: put, open
+static int split_index_carries_the_split_magic() {
+    return to_exit(rc::check("split_index_carries_the_split_magic", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-magic";
+        fs::remove_all(dir);
+        const fs::path pdir = dir / "fp-0000000000001111";
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err));
+            RC_ASSERT(meta_magic(pdir / "conv-1.meta") == "SPM2");
+            RC_ASSERT(spill.put(image(300, 23), kId1, err));   // (another conversation: a longer copy of the first would replace it)
+            RC_ASSERT(meta_magic(pdir / "conv-2.meta") == "SPM1");
+        }
+        {
+            ConversationSpill spill;
+            std::string err;
+            size_t adopted = 0;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, &adopted) && adopted == 2 && spill.size() == 2);
+            int split = 0, plain = 0;
+            for (size_t k = 0; k < spill.size(); ++k) {
+                if (spill.entry(k).stages.size() == 2) ++split;
+                if (spill.entry(k).stages.empty()) ++plain;
+            }
+            RC_ASSERT(split == 1 && plain == 1);   // each layout adopts back as what it is
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// the interim layout this line migrated away from (SPM1 with a member table
+//   after the body) is refused at adoption, not read as a one-stage entry:
+//   without the local rewrite, such a set is dropped, never half-adopted.
+// fn an_interim_layout_is_refused( exercises: put, open
+static int an_interim_layout_is_refused() {
+    return to_exit(rc::check("an_interim_layout_is_refused", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-interim";
+        fs::remove_all(dir);
+        const fs::path pdir = dir / "fp-0000000000001111";
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            RC_ASSERT(spill.put(split_image(400, {3, 7}), kId1, err));
+            RC_ASSERT(meta_magic(pdir / "conv-1.meta") == "SPM2");
+            spill.close();
+            std::error_code e2;
+            fs::resize_file(pdir / "conv-1.meta", fs::file_size(pdir / "conv-1.meta", e2) + 8, e2);   // (the interim tail, under SPM1)
+            RC_ASSERT(!e2);
+            set_meta_magic(pdir / "conv-1.meta", "SPM1");
+        }
+        {
+            ConversationSpill spill;
+            std::string err;
+            size_t adopted = 0;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, &adopted) && adopted == 0 && spill.size() == 0);
+            RC_ASSERT(!fs::exists(pdir / "conv-1.meta") && !fs::exists(pdir / "conv-1.session") &&
+                      !fs::exists(pdir / "conv-1.s1.session") && !fs::exists(pdir / "conv-1.s2.session"));
+        }
+        fs::remove_all(dir);
+    }));
+}
+
+// a split magic without its member table (a relabelled record, or damage) is
+//   refused and swept.
+// fn a_split_magic_without_members_is_swept( exercises: put, open
+static int a_split_magic_without_members_is_swept() {
+    return to_exit(rc::check("a_split_magic_without_members_is_swept", [] {
+        auto dir = fs::temp_directory_path() / "spill-split-test-magic-empty";
+        fs::remove_all(dir);
+        const fs::path pdir = dir / "fp-0000000000001111";
+        {
+            ConversationSpill spill;
+            std::string err;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, nullptr) && spill.persistent());
+            RC_ASSERT(spill.put(image(400), kId1, err));
+            spill.close();
+            set_meta_magic(pdir / "conv-1.meta", "SPM2");
+        }
+        {
+            ConversationSpill spill;
+            std::string err;
+            size_t adopted = 0;
+            RC_ASSERT(spill.open(dir, 1 << 30, err, nullptr, &kId1, &adopted) && adopted == 0 && spill.size() == 0);
+            RC_ASSERT(!fs::exists(pdir / "conv-1.meta") && !fs::exists(pdir / "conv-1.session"));
+        }
+        fs::remove_all(dir);
+    }));
+}
+
 int main() {
     struct Named { const char* name; int (*fn)(); };
     const Named tests[] = {
@@ -599,6 +706,9 @@ int main() {
         {"a_failed_parse_sweeps_the_whole_set", a_failed_parse_sweeps_the_whole_set},
         {"ram_refusal_drops_a_one_stage_entry", ram_refusal_drops_a_one_stage_entry},
         {"ram_refusal_drops_a_split_set_in_a_process_folder", ram_refusal_drops_a_split_set_in_a_process_folder},
+        {"split_index_carries_the_split_magic", split_index_carries_the_split_magic},
+        {"an_interim_layout_is_refused", an_interim_layout_is_refused},
+        {"a_split_magic_without_members_is_swept", a_split_magic_without_members_is_swept},
     };
     int red = 0;
     for (const auto& t : tests) {

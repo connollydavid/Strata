@@ -565,7 +565,10 @@ private:
         for (const auto& k : c.imgs) { put_pod(b, k.start); put_pod(b, k.hash); }
     }
     static bool meta_write(const std::filesystem::path& f, const Entry& e, const SessionFileIdentity& id, uint64_t top_bytes) {
-        std::string b = "SPM1";
+        // A split entry's index says so in its magic, so an engine without the split tier refuses it at adoption instead of
+        // listing the top file as a one-stage entry and sweeping its members as orphans (Niko1221/Strata#6288 at d76e1627:
+        // engine/include/strata/core/conversation_spill.hpp:524-525).  The member table below is ours; the magic is theirs.
+        std::string b = e.stages.empty() ? "SPM1" : "SPM2";
         put_pod(b, id.model); put_pod(b, id.config);
         put_pod(b, (uint8_t) e.cvec); put_pod(b, top_bytes);   // the top-level FILE's size (the size verifier's target)
         put_ckpt(b, e.live);
@@ -649,7 +652,10 @@ private:
                     std::fclose(fp);
                 } else good = false;
                 Rd r{b};
-                good = good && b.compare(0, 4, "SPM1") == 0;
+                // the magic chooses the layout: SPM1 is the one-stage record exactly, SPM2 a split entry with its member
+                // table (Niko1221/Strata#6288 at d76e1627: engine/include/strata/core/conversation_spill.hpp:600-601)
+                const bool split_magic = b.compare(0, 4, "SPM2") == 0;
+                good = good && (split_magic || b.compare(0, 4, "SPM1") == 0);
                 if (good) {
                     r.at = 4;
                     std::string suffix_buf;
@@ -661,13 +667,14 @@ private:
                     const uint64_t nc = good ? r.pod<uint64_t>() : 0;
                     for (uint64_t i = 0; good && i < nc; ++i) { ConversationCheckpoint c; good = get_ckpt(r, c, f.e.bytes); if (good) f.e.checkpoints.push_back(std::move(c)); }
                     good = good && !r.bad;
-                    // (plan/0156) the member tail, when present: every listed
-                    // member must exist at its recorded size, or the set is
-                    // incomplete and is swept
-                    if (good && r.at < b.size()) {
+                    // the member table: required under SPM2, and a record ends where its body does.  An SPM1 record with
+                    // bytes after the body is the interim layout this line migrated away from (a local rewrite of that
+                    // folder's indexes, never shipped code): it is refused here rather than listed as a one-stage entry.
+                    if (good && split_magic) {
                         const uint64_t nm = r.pod<uint64_t>();
                         std::vector<std::filesystem::path> ms;
-                        for (uint64_t k = 0; k < nm; ++k) {
+                        if (nm == 0) good = false;   // (a split index lists at least one member)
+                        for (uint64_t k = 0; good && k < nm; ++k) {
                             static_assert(sizeof(uint64_t) == 8, "");
                             const uint64_t slen = r.bad ? 0 : r.pod<uint64_t>();
                             if (r.bad || r.at + slen > r.b.size()) { good = false; break; }
@@ -693,6 +700,7 @@ private:
                             if (good) f.e.bytes += t;   // the entry's bytes are the whole set
                         }
                     }
+                    if (good && r.at != b.size()) good = false;   // (SPM1: the one-stage body; SPM2: body and table, no more)
                 }
                 if (good) { f.e.serial = serial; f.e.file = sess; f.t = fs::last_write_time(p, e2); good = !e2; }
             }
