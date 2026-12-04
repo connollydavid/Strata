@@ -264,8 +264,8 @@ private:
 /// The SSD tier's entries: parked conversations written as session files into this process's namespace, oldest first.
 /// What stays in RAM per entry is only what matching needs: the token ids and picture keys of its live state and of each
 /// checkpoint (no running state, no K/V).  put() deletes the oldest entries when the budget needs the room, and never
-/// leaves a partial file behind; take() reads an entry back under the caller's read limits and removes it either way (a
-/// file that does not read back is not tried again).
+/// leaves a partial file behind; take() reads an entry back under the caller's read limits and removes it in a per-process
+/// folder, keeps a split set in a stable folder across a RAM refusal, and does not try a file that does not read back again.
 /// Thread-safe (P2 step 2c: a background writer puts while the serve loop matches and takes): the entry list and the budget are
 /// under one lock, a file is written and read outside it, and an entry is reached by its serial (an index can shift when the
 /// writer drops the oldest).  An entry is listed only once its file is complete.
@@ -417,8 +417,8 @@ public:
 
     /// Reads entry `serial` back into `out` (bounded by `limits`, the identity checked) and removes the entry.  False: `out` is
     /// unchanged and the entry is gone (or was not there), except for a split set: a call without per-member bounds is refused
-    /// before the entry leaves the list, and in a stable folder a RAM refusal keeps it listed for a later read.  The file is read
-    /// outside the lock: the entry leaves the list first.
+    /// before the entry leaves the list, and in a stable folder a RAM refusal keeps it listed for a later read.  The files are
+    /// read outside the lock (a per-process entry leaves the list first).
     bool take_serial(uint64_t serial, const SessionFileIdentity& id, const SessionReadLimits& limits, SavedConversation& out,
                      std::string& error, const std::vector<SessionReadLimits>* member_limits = nullptr) {
         std::filesystem::path f;
@@ -567,7 +567,7 @@ private:
     static bool meta_write(const std::filesystem::path& f, const Entry& e, const SessionFileIdentity& id, uint64_t top_bytes) {
         // A split entry's index says so in its magic, so an engine without the split tier refuses it at adoption instead of
         // listing the top file as a one-stage entry and sweeping its members as orphans (Niko1221/Strata#6288 at d76e1627:
-        // engine/include/strata/core/conversation_spill.hpp:524-525).  The member table below is ours; the magic is theirs.
+        // engine/include/strata/core/conversation_spill.hpp:524-525).
         std::string b = e.stages.empty() ? "SPM1" : "SPM2";
         put_pod(b, id.model); put_pod(b, id.config);
         put_pod(b, (uint8_t) e.cvec); put_pod(b, top_bytes);   // the top-level FILE's size (the size verifier's target)
@@ -668,8 +668,8 @@ private:
                     for (uint64_t i = 0; good && i < nc; ++i) { ConversationCheckpoint c; good = get_ckpt(r, c, f.e.bytes); if (good) f.e.checkpoints.push_back(std::move(c)); }
                     good = good && !r.bad;
                     // the member table: required under SPM2, and a record ends where its body does.  An SPM1 record with
-                    // bytes after the body is the interim layout this line migrated away from (a local rewrite of that
-                    // folder's indexes, never shipped code): it is refused here rather than listed as a one-stage entry.
+                    // bytes after the body is the interim layout this line migrates away from (a local rewrite of the
+                    // folder's indexes); it is refused here rather than listed as a one-stage entry.
                     if (good && split_magic) {
                         const uint64_t nm = r.pod<uint64_t>();
                         std::vector<std::filesystem::path> ms;

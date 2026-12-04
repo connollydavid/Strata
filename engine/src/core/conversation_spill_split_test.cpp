@@ -1,9 +1,6 @@
-// plan/0156: the split-image spill phase, specified in
-// engine/spec/conversation-spill.allium.  The properties here are the red
-// tests of the Allium loop: they check the whole-set member lifecycle the
-// phase promises, against the header BEFORE the implementation lands, so
-// any green one is honest coverage of the existing single-stage tier and
-// any red one is the phase's own work.  Determinism: the lane runs with
+// The split-image spill phase, specified in engine/spec/conversation-spill.allium.
+// The properties here check the whole-set member lifecycle: put, take, adoption,
+// the index's magic and the refusals.  Determinism: the lane runs with
 // RC_PARAMS="seed=0 maxSuccess=25".
 //
 // obligations: dispositioned in engine/spec/conversation-spill.obligations
@@ -310,8 +307,8 @@ void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); 
 void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
 void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
 
-// red before the harden: a RAM-floor refusal on the top-level file dropped the whole set
-//   (the tier's rule says a RAM refusal is not corruption; a failed parse sweeps).
+// a RAM refusal is not corruption: a split set stays listed in the stable
+//   folder and a later read takes it whole.
 // fn ram_refusal_keeps_a_split_set( exercises: put, take_serial
 static int ram_refusal_keeps_a_split_set() {
     return to_exit(rc::check("ram_refusal_keeps_a_split_set", [] {
@@ -331,7 +328,7 @@ static int ram_refusal_keeps_a_split_set() {
             limits.admit = [](uint64_t, std::string& w) { w = "not enough RAM (probe)"; return false; };
             std::vector<strata::core::SessionReadLimits> mlimits(2);
             RC_ASSERT(!spill.take_serial(serial, kId1, limits, out, err2, &mlimits));
-            RC_ASSERT(spill.size() == 1);    // (was red: the top file's refusal dropped the listed set)
+            RC_ASSERT(spill.size() == 1);
             RC_ASSERT(member_files(dir) == 4 && spill.bytes() > 0);   // (the persistent folder keeps its files: a restart finds it)
             RC_ASSERT(spill.take_serial(serial, kId1, strata::core::SessionReadLimits{}, out, err2, &mlimits));
             RC_ASSERT(out.stage_images.size() == 2);   // (RAM free again: it reads back whole)
@@ -341,8 +338,8 @@ static int ram_refusal_keeps_a_split_set() {
     }));
 }
 
-// red before the harden: the manual pre-check and the reader's own ask fired the preflight
-//   twice per member file.
+// each file is asked for RAM once: the reader's preflight, not a manual
+//   pre-check on top of it.
 // fn preflight_asked_once_per_file( exercises: put, take_serial
 static int preflight_asked_once_per_file() {
     return to_exit(rc::check("preflight_asked_once_per_file", [] {
@@ -362,14 +359,14 @@ static int preflight_asked_once_per_file() {
             mlimits[1].admit = limits.admit;
             SavedConversation out;
             RC_ASSERT(spill.take_serial(serial, kId1, limits, out, err, &mlimits));
-            RC_ASSERT(admits == 3);   // the top file and two members, one ask each (was 5)
+            RC_ASSERT(admits == 3);   // the top file and two members, one ask each
         }
         fs::remove_all(dir);
     }));
 }
 
-// red before the harden: a call without member bounds erased the entry from the list
-//   before the refusal (its files linger unlisted until close()).
+// a call without member bounds is refused before the entry leaves the list:
+//   the set stays listed with its reservation.
 // fn missing_bounds_refused_before_the_entry_leaves( exercises: put, take_serial
 static int missing_bounds_refused_before_the_entry_leaves() {
     return to_exit(rc::check("missing_bounds_refused_before_the_entry_leaves", [] {
@@ -394,7 +391,8 @@ static int missing_bounds_refused_before_the_entry_leaves() {
     }));
 }
 
-// red before the harden: a one-stage entry's index file carried an 8-byte member tail.
+// a one-stage entry's index file is the single-stage layout exactly: no
+//   member table.
 // fn one_stage_index_has_no_member_tail( exercises: put
 static int one_stage_index_has_no_member_tail() {
     return to_exit(rc::check("one_stage_index_has_no_member_tail", [] {
@@ -416,10 +414,9 @@ static int one_stage_index_has_no_member_tail() {
     }));
 }
 
-// red before the harden: put() copied the whole image only to clear
-//   stage_images, which session_file_write never reads (67,110,567 bytes for
-//   a 64 MiB image).  The check arms the counting allocator around one put
-//   and asserts the copy does not show up; the fixed put measures 1,687 bytes.
+// put() writes the commit record from the image itself: the check arms the
+//   counting allocator around one put and asserts no whole-image copy (1,687
+//   bytes for a 64 MiB image).
 // fn put_allocates_no_copy( exercises: put
 static int put_allocates_no_copy() {
     return to_exit(rc::check("put_allocates_no_copy", [] {
@@ -448,8 +445,7 @@ static int put_allocates_no_copy() {
     }));
 }
 
-// expected green today (a guard): a listed member missing means the whole set
-//   goes at the next start - the case the orphan property's name promised.
+// adoption sweeps a whole set whose listed member is missing.
 // fn adoption_sweeps_an_incomplete_set( exercises: put, open
 static int adoption_sweeps_an_incomplete_set() {
     return to_exit(rc::check("adoption_sweeps_an_incomplete_set", [] {
@@ -479,8 +475,8 @@ static int adoption_sweeps_an_incomplete_set() {
     }));
 }
 
-// expected green (a guard): each member file is read under its own session's
-//   carve; a wrong range for one member refuses and sweeps the set.
+// each member is read under its own session's carve; a wrong range refuses
+//   and sweeps the set.
 // fn member_bounds_bind_each_stage( exercises: put, take_serial
 static int member_bounds_bind_each_stage() {
     return to_exit(rc::check("member_bounds_bind_each_stage", [] {
@@ -510,8 +506,7 @@ static int member_bounds_bind_each_stage() {
     }));
 }
 
-// expected green (a guard): a member file that does not parse sweeps the set,
-//   files included - the whole-set drop, as for the top level today.
+// a member that does not parse sweeps the whole set, files included.
 // fn a_failed_parse_sweeps_the_whole_set( exercises: put, take_serial
 static int a_failed_parse_sweeps_the_whole_set() {
     return to_exit(rc::check("a_failed_parse_sweeps_the_whole_set", [] {
@@ -535,9 +530,8 @@ static int a_failed_parse_sweeps_the_whole_set() {
     }));
 }
 
-// a guard of the stock rule (plan/0157, ReadRefusedForRam): only a split set
-//   is kept on a RAM refusal.  A one-stage entry in a stable folder goes as
-//   it always did, and a refused read leaves `out` untouched.
+// only a split set is kept on a RAM refusal: a one-stage entry in a stable
+//   folder goes as it always did, and a refused read leaves `out` untouched.
 // fn ram_refusal_drops_a_one_stage_entry( exercises: put, take_serial
 static int ram_refusal_drops_a_one_stage_entry() {
     return to_exit(rc::check("ram_refusal_drops_a_one_stage_entry", [] {
@@ -562,9 +556,8 @@ static int ram_refusal_drops_a_one_stage_entry() {
     }));
 }
 
-// a guard of the stock rule (plan/0157, ReadRefusedForRam): a per-process
-//   folder keeps nothing.  A refused read there drops the split set with
-//   its files.
+// a per-process folder keeps nothing: a refused read there drops the split
+//   set with its files.
 // fn ram_refusal_drops_a_split_set_in_a_process_folder( exercises: put, take_serial
 static int ram_refusal_drops_a_split_set_in_a_process_folder() {
     return to_exit(rc::check("ram_refusal_drops_a_split_set_in_a_process_folder", [] {
