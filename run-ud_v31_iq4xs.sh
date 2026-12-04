@@ -8,11 +8,11 @@
 # worktree: upstream re-homed the tree in 0.2.16+, engine/ and terminal/).
 # One restart, every cache lever on (see the cache block in the JSON):
 # slots 4->6, rewind-keep, swap-block, prompt-cache-spread, the SSD spill
-# The spill flags in the JSON are INERT on this line: the tier exists only on
-# a single-stage serve (engine/src/program/generate.cpp: the SSD tier requires
-# stages.empty()), and we run a two-GPU layer split. Evicted conversations are
-# dropped and re-read whole; the binding cache limit is the 30208 MiB byte
-# budget, not the 6 slots. The flags stay for a future single-GPU line.
+# The spill flags in the JSON were inert on this line until plan/0156: the
+# tier existed only on a single-stage serve (engine/src/program/generate.cpp:
+# the SSD tier required stages.empty()), and we run a two-GPU layer split.
+# STRATA_SPILL_SPLIT=1 arms it for the split (the plan/0156 block below). The
+# binding cache limit is the 30208 MiB byte budget, not the 6 slots.
 # The huge-page pool for the pinned expert arena (56.24 GiB of 2 MiB pages) is
 # lifecycle-bound to this unit (/etc/systemd/system/strata.service.d/
 # hugepages.conf: ExecStartPre reserves, ExecStopPost releases), so the boot
