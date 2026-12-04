@@ -264,8 +264,8 @@ private:
 /// The SSD tier's entries: parked conversations written as session files into this process's namespace, oldest first.
 /// What stays in RAM per entry is only what matching needs: the token ids and picture keys of its live state and of each
 /// checkpoint (no running state, no K/V).  put() deletes the oldest entries when the budget needs the room, and never
-/// leaves a partial file behind; take() reads an entry back under the caller's read limits and removes it either way (a
-/// file that does not read back is not tried again).
+/// leaves a partial file behind; take() reads an entry back under the caller's read limits and removes it in a per-process
+/// folder, keeps a split set in a stable folder across a RAM refusal, and does not try a file that does not read back again.
 /// Thread-safe (P2 step 2c: a background writer puts while the serve loop matches and takes): the entry list and the budget are
 /// under one lock, a file is written and read outside it, and an entry is reached by its serial (an index can shift when the
 /// writer drops the oldest).  An entry is listed only once its file is complete.
@@ -274,6 +274,10 @@ public:
     struct Entry {
         uint64_t serial = 0;
         std::filesystem::path file;
+        // plan/0156: the split image's stage members (one file per stage
+        // image, named from this file's stem).  Empty: the single-file entry
+        // of the single-stage tier, byte-identical to before.
+        std::vector<std::filesystem::path> stages;
         uint64_t bytes = 0;
         bool cvec = false;
         uint64_t used = 0;                               // last use (written, matched-and-read): the least recently used goes first
@@ -317,7 +321,8 @@ public:
     /// Writes `image` as an entry (its serial in `*serial_out`).  False (with `error`) when the tier is off, the image is larger
     /// than the whole tier, or the write failed; nothing of this call is then left on the disk.  The file is written outside the
     /// lock, under a budget reserved for it.
-    bool put(const SavedConversation& image, const SessionFileIdentity& id, std::string& error, uint64_t* serial_out = nullptr) {
+    bool put(const SavedConversation& image, const SessionFileIdentity& id, std::string& error,
+             uint64_t* serial_out = nullptr, const strata::core::SessionWriteOptions& opts = {}) {
         const uint64_t need = (uint64_t) image.bytes() + (uint64_t(1) << 20);   // the payload and the file's own tables
         uint64_t serial = 0;
         std::filesystem::path f;
@@ -335,24 +340,48 @@ public:
             serial = next_serial_++;
             f = ns_.file_for(serial);
         }
-        size_t written = 0;
-        const bool ok = session_file_write(f.string(), image, id, written, error);
+        // plan/0156: a split image is one member per stage plus the top
+        // level; the stages are written first and the top level LAST (the
+        // commit record: an entry is listed only once it exists).  A failure
+        // at any member removes every member written and returns the
+        // reservation; the default path (no stage images) is unchanged.
+        // The commit record is written from `image` itself: the writer never
+        // reads stage_images (plan/0157: no copy of the whole image).
+        std::vector<std::filesystem::path> stages;
+        size_t written_all = 0;
+        bool ok = true;
+        std::string werr;
+        for (size_t k = 0; ok && k < image.stage_images.size(); ++k) {
+            std::filesystem::path sf = f.parent_path() / (f.stem().string() + ".s" + std::to_string(k + 1) + ".session");
+            size_t wk = 0;
+            ok = session_file_write(sf.string(), image.stage_images[k], id, wk, werr, opts);
+            if (ok) { written_all += wk; stages.push_back(sf); }
+            else error = "member " + std::to_string(k + 1) + ": " + werr;
+        }
+        size_t wt = 0;
+        if (ok) {
+            ok = session_file_write(f.string(), image, id, wt, error, opts);
+            if (ok) written_all += wt;
+        }
         if (!ok) {
             std::error_code ec;
             std::filesystem::remove(f, ec);
+            for (const auto& sf : stages) std::filesystem::remove(sf, ec);   // nothing stays half-written
         }
         Entry e;
         if (ok) {
-            e.serial = serial; e.file = f; e.bytes = written; e.cvec = image.cvec;
+            e.serial = serial; e.file = f; e.bytes = written_all; e.stages = stages;
+            e.cvec = image.cvec;
             e.live = stub(image.live);
             for (const auto& c : image.checkpoints) e.checkpoints.push_back(stub(c));
         }
         std::lock_guard<std::mutex> lk(mu_);
-        budget_.finish(need, ok ? written : 0);
-        if (ok && ns_.persistent() && !meta_write(f, e, id)) {
+        budget_.finish(need, ok ? e.bytes : 0);
+        if (ok && ns_.persistent() && !meta_write(f, e, id, wt)) {
             std::error_code ec;
             std::filesystem::remove(f, ec);
-            budget_.drop(written);
+            for (const auto& sf : stages) std::filesystem::remove(sf, ec);
+            budget_.drop(e.bytes);
             error = "the entry's index file could not be written";
             return false;
         }
@@ -387,14 +416,22 @@ public:
     }
 
     /// Reads entry `serial` back into `out` (bounded by `limits`, the identity checked) and removes the entry.  False: `out` is
-    /// unchanged and the entry is gone (or was not there).  The file is read outside the lock: the entry leaves the list first.
+    /// unchanged and the entry is gone (or was not there), except for a split set: a call without per-member bounds is refused
+    /// before the entry leaves the list, and in a stable folder a RAM refusal keeps it listed for a later read.  The files are
+    /// read outside the lock (a per-process entry leaves the list first).
     bool take_serial(uint64_t serial, const SessionFileIdentity& id, const SessionReadLimits& limits, SavedConversation& out,
-                     std::string& error) {
+                     std::string& error, const std::vector<SessionReadLimits>* member_limits = nullptr) {
         std::filesystem::path f;
+        std::vector<std::filesystem::path> stages;
         {
             std::lock_guard<std::mutex> lk(mu_);
             const size_t i = index_locked(serial);
             if (i == SIZE_MAX) { error = "no such SSD entry"; return false; }
+            stages = entries_[i].stages;
+            if (!stages.empty() && (!member_limits || member_limits->size() < stages.size())) {
+                error = "the caller did not supply per-member read bounds";   // (refused under the lock: the entry stays listed)
+                return false;
+            }
             f = entries_[i].file;
             if (ns_.persistent()) {   // kept: a restart finds it again; the next spill that extends it replaces it
                 entries_[i].used = ++tick_;
@@ -408,24 +445,48 @@ public:
         const bool keep = persistent_now();
         SavedConversation image;
         size_t read = 0;
-        const bool ok = session_file_read(f.string(), id, image, read, error, limits);
+        // plan/0156: a split entry reads top level first, then every stage
+        // member under its own session's limits (layer range, K/V bounds).
+        // plan/0157: each read's own status says why it failed, and each file
+        // is asked for RAM once (the reader's preflight).  A RAM refusal is
+        // not corruption: the set stays listed for a later read.  Anything
+        // else sweeps the whole set.  A one-stage entry keeps the stock rule
+        // whatever the reason: a file that does not read back is not tried again.
+        bool ram_refused = false;
+        auto read_whole_set = [&]() -> bool {
+            auto refused = [&](const SessionStatus& st) { ram_refused = !stages.empty() && st.error == SessionError::memory; return false; };
+            SessionStatus st;
+            if (!session_file_read(f.string(), id, image, read, error, limits, &st)) return refused(st);
+            for (size_t k = 0; k < stages.size(); ++k) {
+                SavedConversation part;
+                size_t rk = 0;
+                SessionStatus stk;
+                if (!session_file_read(stages[k].string(), id, part, rk, error, (*member_limits)[k], &stk)) return refused(stk);
+                image.stage_images.push_back(std::move(part));
+            }
+            return true;
+        };
+        const bool ok = read_whole_set();
         if (!keep) {
-            std::error_code ec;
+            std::error_code ec;   // consumed: the whole set leaves with the entry
             std::filesystem::remove(f, ec);
-        } else if (!ok) {
+            for (const auto& sf : stages) std::filesystem::remove(sf, ec);
+        } else if (!ok && !ram_refused) {
             drop_serial(serial);   // (a file that does not read back is not tried again)
         }
+        // (a refused read in a stable folder: the entry stays listed for a later read)
         if (ok) out = std::move(image);
         return ok;
     }
-    bool take(size_t i, const SessionFileIdentity& id, const SessionReadLimits& limits, SavedConversation& out, std::string& error) {
+    bool take(size_t i, const SessionFileIdentity& id, const SessionReadLimits& limits, SavedConversation& out, std::string& error,
+              const std::vector<SessionReadLimits>* member_limits = nullptr) {
         uint64_t serial = 0;
         {
             std::lock_guard<std::mutex> lk(mu_);
             if (i >= entries_.size()) { error = "no such SSD entry"; return false; }
             serial = entries_[i].serial;
         }
-        return take_serial(serial, id, limits, out, error);
+        return take_serial(serial, id, limits, out, error, member_limits);
     }
 
     void drop(size_t i) { std::lock_guard<std::mutex> lk(mu_); drop_locked(i); }
@@ -503,13 +564,30 @@ private:
         put_pod(b, (uint64_t) c.imgs.size());
         for (const auto& k : c.imgs) { put_pod(b, k.start); put_pod(b, k.hash); }
     }
-    static bool meta_write(const std::filesystem::path& f, const Entry& e, const SessionFileIdentity& id) {
-        std::string b = "SPM1";
+    static bool meta_write(const std::filesystem::path& f, const Entry& e, const SessionFileIdentity& id, uint64_t top_bytes) {
+        // A split entry's index says so in its magic, so an engine without the split tier refuses it at adoption instead of
+        // listing the top file as a one-stage entry and sweeping its members as orphans.
+        std::string b = e.stages.empty() ? "SPM1" : "SPM2";
         put_pod(b, id.model); put_pod(b, id.config);
-        put_pod(b, (uint8_t) e.cvec); put_pod(b, e.bytes);
+        put_pod(b, (uint8_t) e.cvec); put_pod(b, top_bytes);   // the top-level FILE's size (the size verifier's target)
         put_ckpt(b, e.live);
         put_pod(b, (uint64_t) e.checkpoints.size());
         for (const auto& c : e.checkpoints) put_ckpt(b, c);
+        // plan/0156 member tail: only a split entry carries one (plan/0157: a
+        // one-stage index file is the 0.2.24 layout, byte for byte); every
+        // member is name suffix (after the top file's stem, with its .session) + size
+        if (!e.stages.empty()) {
+            put_pod(b, (uint64_t) e.stages.size());
+            for (const auto& sf : e.stages) {
+                std::string suffix = sf.filename().string();
+                const std::string stem = f.stem().string();
+                if (suffix.size() > stem.size()) suffix = suffix.substr(stem.size() + 1);   // "s1.session"
+                put_pod(b, (uint64_t) suffix.size());
+                b.append(suffix.data(), suffix.size());
+                std::error_code ec;
+                put_pod(b, (uint64_t) std::filesystem::file_size(sf, ec));
+            }
+        }
         const std::filesystem::path m = meta_path(f);
         std::filesystem::path t = m;
         t += ".tmp";
@@ -573,9 +651,12 @@ private:
                     std::fclose(fp);
                 } else good = false;
                 Rd r{b};
-                good = good && b.compare(0, 4, "SPM1") == 0;
+                // the magic chooses the layout: SPM1 is the one-stage record exactly, SPM2 a split entry with its member table
+                const bool split_magic = b.compare(0, 4, "SPM2") == 0;
+                good = good && (split_magic || b.compare(0, 4, "SPM1") == 0);
                 if (good) {
                     r.at = 4;
+                    std::string suffix_buf;
                     const uint64_t model = r.pod<uint64_t>(), config = r.pod<uint64_t>();
                     f.e.cvec = r.pod<uint8_t>() != 0;
                     f.e.bytes = r.pod<uint64_t>();
@@ -584,6 +665,41 @@ private:
                     const uint64_t nc = good ? r.pod<uint64_t>() : 0;
                     for (uint64_t i = 0; good && i < nc; ++i) { ConversationCheckpoint c; good = get_ckpt(r, c, f.e.bytes); if (good) f.e.checkpoints.push_back(std::move(c)); }
                     good = good && !r.bad;
+                    // the member table: required under SPM2, and a record ends where its body does.  An SPM1 record with
+                    // bytes after the body is the interim layout this line migrates away from (a local rewrite of the
+                    // folder's indexes); it is refused here rather than listed as a one-stage entry.
+                    if (good && split_magic) {
+                        const uint64_t nm = r.pod<uint64_t>();
+                        std::vector<std::filesystem::path> ms;
+                        if (nm == 0) good = false;   // (a split index lists at least one member)
+                        for (uint64_t k = 0; good && k < nm; ++k) {
+                            static_assert(sizeof(uint64_t) == 8, "");
+                            const uint64_t slen = r.bad ? 0 : r.pod<uint64_t>();
+                            if (r.bad || r.at + slen > r.b.size()) { good = false; break; }
+                            suffix_buf.append(r.b.data() + r.at, (size_t) slen);
+                            r.at += (size_t) slen;
+                            const uint64_t sz = r.pod<uint64_t>();
+                            const fs::path sf = p.parent_path() / (fs::path(p).stem().string() + "." + suffix_buf);
+                            suffix_buf.clear();
+                            std::error_code e3;
+                            const bool there = std::filesystem::is_regular_file(sf, e3) && !e3 &&
+                                               std::filesystem::file_size(sf, e3) == sz && !e3;
+                            if (!there) { good = false; break; }
+                            ms.push_back(sf);
+                        }
+                        if (good) {
+                            f.e.stages = ms;
+                            uint64_t t = 0;
+                            for (const auto& sf : ms) {
+                                std::error_code e5;
+                                t += std::filesystem::file_size(sf, e5);
+                                if (e5) { good = false; break; }
+                            }
+                            if (good) f.e.bytes += t;   // the entry's bytes are the whole set
+                        }
+                    }
+                    // a record ends where its body does: SPM1 is the one-stage body, SPM2 adds its table
+                    if (good && r.at != b.size()) good = false;
                 }
                 if (good) { f.e.serial = serial; f.e.file = sess; f.t = fs::last_write_time(p, e2); good = !e2; }
             }
@@ -592,6 +708,13 @@ private:
         }
         for (const auto& p : all) {   // whatever is not an adopted entry's file (a .session without index, a leftover temporary)
             if (p.filename() == ".lock") continue;
+            bool member_of_adopted = false;
+            for (const auto& f : found) {
+                if (p == f.e.file || p == meta_path(f.e.file)) { member_of_adopted = true; break; }
+                for (const auto& sf : f.e.stages) if (p == sf) { member_of_adopted = true; break; }
+                if (member_of_adopted) break;
+            }
+            if (member_of_adopted) continue;   // (a stage member of an adopted set is not an orphan)
             uint64_t serial = 0;
             const bool listed = (p.extension() == ".meta" || p.extension() == ".session") && serial_of(p, serial) &&
                                 std::find(seen.begin(), seen.end(), serial) != seen.end();
@@ -611,6 +734,7 @@ private:
         std::error_code ec;
         std::filesystem::remove(meta_path(entries_.at(i).file), ec);
         std::filesystem::remove(entries_.at(i).file, ec);
+        for (const auto& sf : entries_.at(i).stages) std::filesystem::remove(sf, ec);
         budget_.drop(entries_[i].bytes);
         entries_.erase(entries_.begin() + (std::ptrdiff_t) i);
     }

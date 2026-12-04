@@ -1,0 +1,67 @@
+# The specification lanes (plan/0156): the behaviour spec's three verbs, the
+# commit-protocol model under TLC, and the CPU conversation tests. Runs on the
+# fork's own branches; upstream's workflows keep their main/PR triggers.
+name: spec lanes
+on:
+  push:
+    branches: [yarn-**]
+  workflow_dispatch:
+
+jobs:
+  allium:
+    name: Allium (check, analyse, plan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the Allium CLI (pinned to the authoring version)
+        run: cargo install allium-cli --version 3.7.2 --locked
+      - name: Check, analyse and plan the behaviour spec
+        working-directory: engine/spec
+        run: |
+          allium check conversation-spill.allium
+          allium analyse conversation-spill.allium
+          allium plan conversation-spill.allium > /dev/null
+
+  tla:
+    name: TLC (SpillSplit commit protocol)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch the pinned TLA+ checker
+        run: |
+          mkdir -p "$RUNNER_TEMP/tla-tools"
+          curl -fsSL -o "$RUNNER_TEMP/tla-tools/tla2tools.jar" \
+            "https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar"
+      - name: Model-check the commit protocol
+        working-directory: engine/spec
+        run: java -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla-tools/tla2tools.jar" tlc2.TLC SpillSplit.tla -config SpillSplit.cfg
+
+  cpp-tests:
+    name: CPU conversation tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Init the vendored properties framework
+        run: git submodule update --init engine/third_party/rapidcheck
+      - name: Install the build tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake python3
+      - name: Configure and build the cpu-check preset
+        working-directory: engine
+        run: |
+          cmake --preset cpu-check
+          cmake --build --preset cpu-check
+      - name: Run the conversation tests (the split test's properties are deterministically seeded)
+        working-directory: engine
+        shell: bash
+        env:
+          RC_PARAMS: seed=0 maxSuccess=25
+        run: |
+          for t in build/cpu-check/conversation_*_test; do
+            [ -x "$t" ] || { echo "$t is absent"; exit 1; }
+            "$t"
+          done

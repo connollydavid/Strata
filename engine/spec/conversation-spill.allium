@@ -1,0 +1,298 @@
+-- allium: 3
+-- The conversation spill tier of Strata's conversation cache (plan/0156).
+-- Distilled from engine/src/core/conversation_spill.hpp and
+-- conversation_cache.hpp at engine 0.1.72 (the running single-stage tier),
+-- extended with the split-image phase: a parked image of a layer-split
+-- serve is one member per stage plus the top level, written and read back
+-- as a whole set.  plan/0157 adds two behaviours: a read the RAM floor
+-- refuses keeps a split set listed in a stable folder, and the index file's
+-- layout follows the set.
+
+-- Scope
+-- Includes: the tier's entry lifecycle, the disk budget, the cost rule,
+--   whole-set write/read/drop, LRU and grow-replacement pressure, adoption
+--   at tier open, the identity that binds member files, the read the RAM
+--   floor refuses, the index file's member list.
+-- Excludes: the RAM tier's own policy (spec-shaped in conversation_cache.hpp,
+--   separate concerns), the session-file byte format (the on-disk encoding),
+--   the serve loop's request handling, PLE and expert caches.
+
+config {
+    per_file_margin: Integer = 1        -- the file-table slack added to a reservation, in MiB
+    worth_margin: Integer = 2           -- reread must beat margin * round trip (1.25 rounded up)
+    min_learn_tokens: Integer = 512     -- fresh reads under this size do not teach the speed model
+}
+
+entity Identity {
+    model: String          -- the model files' fingerprint
+    config: String         -- the settings that change what K/V cells mean
+}
+
+entity Conversation {
+    -- a conversation lineage: one conversation may hold several entries over
+    -- its life, each a longer copy of the last
+}
+
+entity Entry {
+    tier: Tier
+    conversation: Conversation
+    tokens: Integer                 -- the live state's token count
+    total_bytes: Integer            -- the whole set's bytes, every member included
+    last_use: Integer               -- logical clock: bumped by a read, a write, an adopt
+    cvec: Boolean                   -- the steering mode the state was captured under
+    identity: Identity              -- what the member files were written under
+    members: List<Member> with entry = this
+    status: candidate | writing | listed | reading | dropped
+    ram_admitted: Boolean             -- the host's RAM floor admits reading this entry back (asked at read time)
+    index_lists_members: Boolean      -- the entry's index file, the record adoption reads, carries a member list
+
+    transitions status {
+        candidate -> writing
+        candidate -> dropped
+        writing -> listed
+        writing -> dropped
+        listed -> reading
+        reading -> listed
+        listed -> dropped
+        reading -> dropped
+        terminal: dropped
+    }
+
+    -- this entry's tokens are a prefix-continuation of `other`'s
+    covers(other): conversation = other.conversation and tokens >= other.tokens
+
+    -- dearer to read again than to round trip through the disk
+    is_worth: reread_cost > config.worth_margin * round_trip_cost
+
+    -- no listed sibling was used less recently
+    is_least_recently_used: (tier.entries where status = listed).all(o => o.last_use >= last_use)
+}
+
+entity Member {
+    entry: Entry
+    role: top_level | stage
+    stage_index: Integer when role = stage
+    lo: Integer                     -- the member's layer carve
+    hi: Integer
+    file_present: Boolean
+}
+
+entity Tier {
+    cap: Integer
+    used: Integer
+    reserved: Integer
+    persistent: Boolean             -- entries outlive this process and are adopted at open
+    split_enabled: Boolean          -- the split-image phase (STRATA_SPILL_SPLIT)
+    identity: Identity
+    entries: List<Entry> with tier = this
+    open: Boolean
+
+    listed: entries where status = listed
+    free: cap - used - reserved
+}
+
+-- An entry arrives as a candidate; the cost and budget rules decide disk
+-- versus drop.
+rule CandidateArrived {
+    when: entry: Entry.created
+    ensures: entry.status = candidate
+}
+
+rule RefuseUnworthIt {
+    when: entry: Entry.status becomes candidate
+    requires: not entry.is_worth
+    ensures: entry.status = dropped
+}
+
+rule RefuseTooLargeForTier {
+    when: entry: Entry.status becomes candidate
+    requires: entry.total_bytes > entry.tier.cap
+    ensures: entry.status = dropped
+}
+
+rule AdmitToWrite {
+    when: entry: Entry.status becomes candidate
+    requires: entry.is_worth
+    requires: entry.total_bytes <= entry.tier.free
+    ensures: entry.tier.reserved = entry.tier.reserved + entry.total_bytes
+    ensures: entry.status = writing
+}
+
+-- Make room before the write admits: an entry the newcomer extends leaves
+-- first (it would go anyway), else the least recently used one.
+rule ExtendReplacesGrown {
+    when: entry: Entry.status becomes writing
+    requires: entry.tier.used + entry.tier.reserved + entry.total_bytes > entry.tier.cap
+    for older in tier.entries where older.status = listed and entry.covers(older):
+        ensures: older.status = dropped
+}
+
+rule EvictLeastRecentlyUsed {
+    when: entry: Entry.status becomes writing
+    requires: entry.tier.free < 0
+    for older in tier.entries where older.status = listed and older.is_least_recently_used:
+        ensures: older.status = dropped
+}
+
+-- The write itself: every member's file, the top level last.  The entry is
+-- listed only when the top-level member exists; a failure at any member
+-- removes all of them and returns the reservation.
+rule ListAfterAllMembers {
+    when: entry: Entry.status transitions_to writing
+    requires: entry.members.all(m => m.file_present)
+    ensures: entry.status = listed
+    ensures: entry.tier.used = entry.tier.used + entry.total_bytes
+    ensures: entry.tier.reserved = entry.tier.reserved - entry.total_bytes
+}
+
+rule WriteFailed {
+    when: entry: Entry.status transitions_to writing
+    requires: entry.members.any(m => not m.file_present)
+    ensures: entry.status = dropped
+    ensures: entry.tier.reserved = entry.tier.reserved - entry.total_bytes
+}
+
+-- In a stable folder the index file carries a member list only for a split
+-- set: a single-stage entry's index is the layout the single-stage tier has
+-- always written.
+rule IndexListsOnlySplitMembers {
+    when: entry: Entry.status becomes listed
+    requires: entry.tier.persistent
+    ensures: entry.index_lists_members = entry.members.any(m => m.role = stage)
+}
+
+-- A request whose prompt this entry serves best reads the whole set back
+-- under the identity it was written under.
+rule ReadBackWhole {
+    when: entry: Entry.status becomes listed
+    ensures: entry.status = reading
+}
+
+rule ReadKept {
+    when: entry: Entry.status transitions_to reading
+    requires: entry.tier.persistent
+    requires: entry.ram_admitted
+    requires: entry.members.all(m => m.file_present)
+    ensures: entry.last_use = entry.last_use
+    ensures: entry.status = listed
+}
+
+rule ReadFailed {
+    when: entry: Entry.status transitions_to reading
+    requires: entry.members.any(m => not m.file_present)
+    ensures: entry.status = dropped
+}
+
+rule ReadConsumed {
+    when: entry: Entry.status transitions_to reading
+    requires: not entry.tier.persistent
+    requires: entry.ram_admitted
+    requires: entry.members.all(m => m.file_present)
+    ensures: entry.status = dropped
+}
+
+-- A read the RAM floor refuses is not corruption.  A split set in a stable
+-- folder stays listed for a later read; anything else keeps the rule the
+-- single-stage tier always had: a file that does not read back is not tried
+-- again.
+rule ReadRefusedForRam {
+    when: entry: Entry.status transitions_to reading
+    requires: not entry.ram_admitted
+    requires: entry.members.all(m => m.file_present)
+    ensures:
+        if entry.tier.persistent and entry.members.any(m => m.role = stage):
+            entry.status = listed
+        else:
+            entry.status = dropped
+}
+
+rule SupersededByGrowth {
+    when: newcomer: Entry.status becomes listed
+    for older in newcomer.tier.entries where older.status = listed and newcomer.covers(older):
+        ensures: older.status = dropped
+}
+
+rule ClearOnPoison {
+    when: PoisonDetected(tier)
+    requires: tier.open
+    for entry in tier.entries where entry.status = listed:
+        ensures: entry.status = dropped
+}
+
+-- Tier open with a stable (persistent) tier: complete sets are adopted
+-- listed; anything else in the folder is swept.
+rule AdoptCompleteSets {
+    when: TierOpenAdoption(tier)
+    requires: tier.persistent
+    for set in FoundSets where set.complete and set.member_count = tier.stages_count + 1:
+        ensures: Entry.created(
+            tier: tier,
+            conversation: set.conversation,
+            tokens: set.tokens,
+            total_bytes: set.total_bytes,
+            status: listed
+        )
+}
+
+rule SweepOrphans {
+    when: TierOpenAdoption(tier)
+    requires: tier.persistent
+    for set in FoundSets where not set.complete:
+        ensures: not exists set
+}
+
+invariant ListedImpliesComplete {
+    for entry in Entries where entry.status = listed:
+        entry.members.all(m => m.file_present)
+}
+
+invariant BudgetBounded {
+    for tier in Tiers:
+        tier.used + tier.reserved <= tier.cap
+}
+
+invariant ReservationReturned {
+    for entry in Entries where entry.status = dropped:
+        entry.tier.reserved >= 0
+}
+
+invariant OneEntryPerConversationAtMost
+-- the supersede rules keep a conversation's history off the tier
+{
+    for tier in Tiers:
+        for entry in tier.entries where entry.status = listed:
+            (tier.entries where status = listed and conversation = entry.conversation).all(e => e = entry)
+}
+
+surface SpillTierAPI {
+    facing serve_loop: ServeLoop
+    context tier: Tier where open = true
+
+    exposes:
+        tier.entries.count
+        tier.used
+
+    provides:
+        SpillEvicted(serve_loop, image)
+        PoisonDetected(tier)
+            when tier.open
+        TierOpenAdoption(tier)
+            when tier.persistent
+            when tier.split_enabled and image.is_worth
+        ReadBack(serve_loop, entry)
+            when entry.status = listed
+        AdoptAtOpen(serve_loop)
+            when tier.persistent
+
+    @guarantee WholeSetLifecycle
+        -- An entry's members are written, listed and removed together; a
+        -- failure at any member leaves nothing on disk and returns the
+        -- reservation.
+    @guarantee CommitRecordLast
+        -- The top-level member is the commit record: it is written after the
+        -- stages, and an entry is listed only once it exists.  A crash at any
+        -- earlier member leaves an orphaned set that adoption never lists.
+    @guarantee IdentityPerMember
+        -- A member file is read back only under the identity (model files and
+        -- the settings that change what K/V cells mean) it was written under.
+}

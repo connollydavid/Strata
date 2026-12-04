@@ -14172,13 +14172,16 @@ int main(int argc, char** argv) {
         // The conversation cache's SSD tier (P2 of the cache admission design; conversation_spill.hpp).  A parked conversation the
         // RAM tier evicts (its byte budget, its slot count, the RAM gate) or a captured one the RAM floor refuses is written as a
         // session file into this process's own folder under the data folder, instead of being dropped; a later request whose
-        // prompt it serves best reads it back.  Only on pressure: a park that fits in RAM never touches the disk.  A single-stage
-        // serve only (a layer split's stage images are not written).  The file format, its identity and its read limits are the
-        // session SAVE / RESTORE's.
+        // prompt it serves best reads it back.  Only on pressure: a park that fits in RAM never touches the disk.  The file
+        // format, its identity and its read limits are the session SAVE / RESTORE's.
         strata::core::ConversationSpill spill;
         std::optional<strata::core::SessionFileIdentity> spill_id;
         strata::core::SpillCost spill_cost;   // only conversations whose re-read costs more than the disk round trip go there
-        if (conversations.enabled() && stages.empty() && o.conversation_spill_mib != 0) {
+        // plan/0156: the split-image phase (STRATA_SPILL_SPLIT=1): a layer
+        // split's parked images are written as whole sets (one member file per
+        // stage plus the top-level commit record) instead of being dropped.
+        const bool spill_split = [] { const char* v = std::getenv("STRATA_SPILL_SPLIT"); return v && v[0] == '1'; }();
+        if (conversations.enabled() && (stages.empty() || spill_split) && o.conversation_spill_mib != 0) {
             std::filesystem::path root;
             if (!o.conversation_spill_dir.empty()) {
                 root = o.conversation_spill_dir;
@@ -14231,7 +14234,8 @@ int main(int argc, char** argv) {
         // On the serve thread: whether `img` goes to the SSD tier at all - the tier is on, one stage, the cost rule says it pays -
         // and the model's identity is known (it is fingerprinted once, here, never on the writer thread).
         auto spill_ready = [&](const strata::core::SavedConversation& img, const char* why) -> bool {
-            if (!spill.enabled() || !img.stage_images.empty()) return false;
+            if (!spill.enabled()) return false;
+            if (!img.stage_images.empty()) return spill_split;   // (whole sets only under the flag)
             const int64_t tokens = (int64_t) img.live.ids.size();
             const uint64_t bytes = (uint64_t) img.bytes();
             {
@@ -19658,7 +19662,8 @@ int main(int argc, char** argv) {
             strata::core::ConversationCache::Match taken = parked;   // the match whose image is restored: RAM's, or the SSD tier's
             // 2c: a conversation the background writer still holds is still in RAM: when it serves this prompt best it is taken
             // back as it is (waiting for the one write in flight, if it is that one) and its SSD copy dropped - no read.
-            if (spill_writer && stages.empty()) {
+            // (plan/0157: a split serve's whole sets too, under the flag; the restore below validates each stage)
+            if (spill_writer && (stages.empty() || spill_split)) {
                 const int64_t floor_tokens = std::max({resume, slot_tokens, parked.tokens});
                 int64_t held = 0;
                 spill_writer->for_each_held([&](const strata::core::SavedConversation& s) {
@@ -19687,7 +19692,7 @@ int main(int argc, char** argv) {
                 }   // (the other written ones are freed here: they are on the SSD tier)
             }
             spill_reclaim();   // what the writer finished meanwhile is on the SSD tier: its RAM goes back before this request parks
-            if (!from_ssd && spill.enabled() && spill.size() > 0 && stages.empty()) {
+            if (!from_ssd && spill.enabled() && spill.size() > 0 && (stages.empty() || spill_split)) {
                 const auto sp = spill.best(ids, req_imgs, want_cvec);
                 const auto sp_entry = sp.tokens > 0 ? spill.find(sp.serial) : std::nullopt;
                 if (sp_entry && sp.tokens > std::max({resume, slot_tokens, parked.tokens}) && spill_id) {
@@ -19708,15 +19713,34 @@ int main(int argc, char** argv) {
                                 std::to_string((long long) o.conversation_cache_min_free_mib) + " MiB needed, " + ram_note(mem) + ")";
                             return false;
                         };
-                        if (strata::core::conversation_session_read_limits(limits, ss, g, use_mtp ? &mtp.kv_state() : nullptr,
+                        std::vector<strata::core::SessionReadLimits> mlimits;
+                        if (!stages.empty()) {
+                            // plan/0156: member k is stage k, each under its own
+                            // session's bounds (the draft: the last stage's)
+                            for (size_t i = 0; i < stages.size(); ++i) {
+                                strata::core::SessionReadLimits lk;
+                                std::string lwhy;
+                                if (strata::core::conversation_session_read_limits(
+                                        lk, stages[i]->ss, g,
+                                        use_mtp && !mtp_first && i + 1 == stages.size() ? &mtp.kv_state() : nullptr,
+                                        (uint64_t) o.max_context, (uint64_t) std::max(o.prompt_cache, 1), lwhy))
+                                    mlimits.push_back(std::move(lk));
+                            }
+                            if (mlimits.size() != stages.size()) mlimits.clear();   // (the set cannot be read whole here)
+                        }
+                        // plan/0157: the tier decides a refused read (a RAM refusal keeps a split set listed for a later read, a file
+                        // that does not read back is gone); this call site drops only what it could never read here
+                        const bool readable = strata::core::conversation_session_read_limits(limits, ss, g, use_mtp ? &mtp.kv_state() : nullptr,
                                 (uint64_t) o.max_context, (uint64_t) std::max(o.prompt_cache, 1), why) &&
-                            spill.take_serial(sp.serial, *spill_id, limits, image, why))
+                                              (stages.empty() || mlimits.size() == stages.size());
+                        if (readable && spill.take_serial(sp.serial, *spill_id, limits, image, why,
+                                                          stages.empty() ? nullptr : &mlimits))
                             from_ssd = true;
-                        else
+                        else if (!readable)
                             spill.drop_serial(sp.serial);   // (limits that cannot be formed: the entry cannot be read here either)
                     } catch (const std::bad_alloc&) {
                         why = "not enough RAM to read it";
-                        spill.drop_serial(sp.serial);
+                        if (stages.empty()) spill.drop_serial(sp.serial);   // (a split set stays listed, as for any RAM refusal)
                     }
                     if (from_ssd) {
                         std::lock_guard<std::mutex> lk(spill_cost_mu);

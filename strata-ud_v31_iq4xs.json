@@ -1,5 +1,5 @@
 {
-  "exe": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-line/build-cuda13/strata",
+  "exe": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-spill/build-cuda13/strata",
   "args": [
     "--pack",
     "/opt/models/strata/packs/ud_iq4xs",
@@ -16,7 +16,7 @@
     "--mtp",
     "/opt/models/strata/mtp/rt",
     "--expert-profile",
-    "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-line/terminal/data/expert-profile.bin",
+    "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-spill/terminal/data/expert-profile.bin",
     "--max-context",
     "524288",
     "--rope-scaling",
@@ -59,10 +59,10 @@
     "65536",
     "--conversation-spill-persist"
   ],
-  "cwd": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-line",
+  "cwd": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-spill",
   "tokenizer": "/opt/models/strata/packs/ud_iq4xs/tokenizer",
   "model_name": "qwen3.8-flash-next-ud-iq4xs",
-  "log": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-line/strata-ud_v31_iq4xs.log",
+  "log": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-spill/strata-ud_v31_iq4xs.log",
   "lib_dirs": [
     "/opt/cuda/bin",
     "/opt/cuda/lib64"
@@ -78,7 +78,7 @@
   "vision": {
     "gpu": true,
     "cuda_device": 1,
-    "exe": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-line/build-vision/bin/strata-vision",
+    "exe": "/home/dconnolly/yarn-agentic/software/strata/yarn-v0.2.24-spill/build-vision/bin/strata-vision",
     "mmproj": "/opt/models/strata/models/UD-IQ4_XS/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
     "model": "/opt/models/strata/models/UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf"
   },
@@ -87,6 +87,7 @@
     "STRATA_SPLIT_OWN": "auto",
     "STRATA_STAGE_TRIM": "1",
     "STRATA_SM75_PERF": "1",
-    "STRATA_PLE_AUTO_RAM": "0"
+    "STRATA_PLE_AUTO_RAM": "0",
+    "STRATA_SPILL_SPLIT": "1"
   }
 }

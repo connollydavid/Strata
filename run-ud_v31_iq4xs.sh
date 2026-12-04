@@ -4,15 +4,14 @@
 # single big-bang switchover: engine, model, table, and cache all change in
 # one window).
 #
-# Engine 0.1.72 (upstream tag v0.2.24, 2026-12-02, on the yarn-v0.2.24-line
+# Engine 0.1.72 (upstream tag v0.2.24, 2026-12-02, on the yarn-v0.2.24-spill
 # worktree: upstream re-homed the tree in 0.2.16+, engine/ and terminal/).
 # One restart, every cache lever on (see the cache block in the JSON):
 # slots 4->6, rewind-keep, swap-block, prompt-cache-spread, the SSD spill
-# The spill flags in the JSON are INERT on this line: the tier exists only on
-# a single-stage serve (engine/src/program/generate.cpp: the SSD tier requires
-# stages.empty()), and we run a two-GPU layer split. Evicted conversations are
-# dropped and re-read whole; the binding cache limit is the 30208 MiB byte
-# budget, not the 6 slots. The flags stay for a future single-GPU line.
+# The spill flags in the JSON are live on this line since plan/0156, which
+# armed the tier for the two-GPU layer split (STRATA_SPILL_SPLIT=1, the block
+# below); before it the tier existed only on a single-stage serve. The binding
+# cache limit is the 30208 MiB byte budget, not the 6 slots.
 # The huge-page pool for the pinned expert arena (56.24 GiB of 2 MiB pages) is
 # lifecycle-bound to this unit (/etc/systemd/system/strata.service.d/
 # hugepages.conf: ExecStartPre reserves, ExecStopPost releases), so the boot
@@ -38,6 +37,10 @@
 # at Q8_0 against 90 at IQ4_NL, so --ple-row-cache's byte cost roughly
 # doubles at the same row count - watch it in the soak).
 #
+# STRATA_SPILL_SPLIT=1 (plan/0156): the split-image phase - a layer split's
+# evicted conversations are written as whole member sets (stages first, the
+# top-level commit record last) and read back whole under per-stage limits;
+# adoption survives restarts.  One variable on top of the plan/0154 config.
 # The tuned trio (pcie-frac 0.34, prefill-pipe 1536, spec-min-p 0.70) was
 # calibrated for the IQ3_S set on engine 0.1.52 (2026-10-19); recalibrate
 # after the switchover if throughput shifts. --expert-profile keeps the
