@@ -412,6 +412,93 @@ int main() {
         }
         sp.close();
     }
+    {   // a layer split's parked conversation (STRATA_SPILL_SPLIT): one file per stage, listed once every member is on
+        // disk, read back whole under each stage's bounds; its index says SPM2, and a RAM refusal keeps the set
+        auto simg = [](std::vector<int32_t> ids, uint8_t fill, size_t stages) {
+            SavedConversation s;
+            s.live.ids = ids;
+            s.live.gdn.assign(1 << 12, fill);
+            s.cvec = true;
+            for (size_t k = 0; k < stages; ++k) {
+                SavedConversation p;
+                p.live.ids = ids;
+                p.live.gdn.assign(1 << 12, (uint8_t) (fill + 1));
+                p.layer_lo = (int64_t) k;
+                p.layer_hi = (int64_t) k + 1;
+                s.stage_images.push_back(std::move(p));
+            }
+            return s;
+        };
+        auto files_in = [](const fs::path& dir) {
+            size_t n = 0;
+            std::error_code fec;
+            for (const auto& f : fs::directory_iterator(dir, fec))
+                if (f.is_regular_file() && f.path().filename() != ".lock") ++n;
+            return n;
+        };
+        auto magic_of = [](const fs::path& p) {
+            std::ifstream in(p, std::ios::binary);
+            char m[4]{};
+            in.read(m, 4);
+            return std::string(m, 4);
+        };
+        const SessionFileIdentity id{71, 81};
+        {   // a per-process folder: written, read whole, removed
+            ConversationSpill s;
+            std::string e;
+            check(s.open(root, uint64_t(64) << 20, e), "split: the tier opens");
+            uint64_t serial = 0;
+            check(s.put(simg({1, 2, 3}, 5, 2), id, e, &serial) && s.size() == 1, "split: a three-member set is listed");
+            check(files_in(s.dir()) == 3, "split: the top level and two stage files");
+            SavedConversation back;
+            std::vector<SessionReadLimits> ml(2);
+            check(s.take_serial(serial, id, {}, back, e, &ml) && back.stage_images.size() == 2 &&
+                  back.stage_images[1].layer_hi == 2, "split: read back whole under the stages' bounds");
+            check(files_in(s.dir()) == 0 && s.size() == 0, "split: the whole set leaves with the entry");
+            // a member that does not read back sweeps the set: no half state
+            check(s.put(simg({4, 5}, 6, 2), id, e, &serial), "split: a set again");
+            std::error_code fec;
+            fs::resize_file(s.dir() / "conv-2.s2.session", 9, fec);
+            check(!fec && !s.take_serial(serial, id, {}, back, e, &ml) && s.size() == 0 && files_in(s.dir()) == 0,
+                  "split: a cut member is refused and the whole set removed");
+        }
+        {   // a stable folder: the magic says split, adoption takes the set whole, a RAM refusal keeps it
+            const fs::path proot = fs::temp_directory_path() / ("strata-spill-split-" + std::to_string(std::random_device{}()));
+            fs::remove_all(proot, ec);
+            {
+                ConversationSpill s;
+                std::string e;
+                check(s.open(proot, uint64_t(64) << 20, e, nullptr, &id, nullptr) && s.persistent(), "split: the stable folder");
+                check(s.put(simg({1, 2, 3}, 5, 2), id, e), "split: a set written");
+                check(magic_of(s.dir() / "conv-1.meta") == "SPM2", "split: the index says SPM2");
+                SavedConversation one;
+                one.live.ids = {9, 10};
+                one.live.gdn.assign(1 << 12, 4);
+                one.cvec = true;
+                check(s.put(one, id, e), "split: a one-stage entry beside it");
+                check(magic_of(s.dir() / "conv-2.meta") == "SPM1", "split: a one-stage index keeps SPM1");
+            }
+            ConversationSpill s;
+            std::string e;
+            size_t adopted = 0;
+            check(s.open(proot, uint64_t(64) << 20, e, nullptr, &id, &adopted) && adopted == 2 && s.size() == 2,
+                  "split: both layouts adopt back");
+            uint64_t split_serial = 0;
+            for (size_t k = 0; k < s.size(); ++k)
+                if (s.entry(k).stages.size() == 2) split_serial = s.entry(k).serial;
+            check(split_serial != 0, "split: the adopted set is the split entry");
+            SavedConversation back;
+            std::vector<SessionReadLimits> ml(2);
+            SessionReadLimits refusing;
+            refusing.admit = [](uint64_t, std::string& w) { w = "not enough RAM (probe)"; return false; };
+            check(!s.take_serial(split_serial, id, refusing, back, e, &ml) && s.find(split_serial),
+                  "split: a RAM refusal keeps the set listed");
+            check(s.take_serial(split_serial, id, {}, back, e, &ml) && back.stage_images.size() == 2,
+                  "split: and a later read takes it whole");
+            s.close();
+            fs::remove_all(proot, ec);
+        }
+    }
     fs::remove_all(root, ec);
     std::printf("conversation_spill_test: %d checks, %d failed\n", checks, failures);
     return failures == 0 ? 0 : 1;
