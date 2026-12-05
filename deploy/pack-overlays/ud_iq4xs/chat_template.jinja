@@ -117,7 +117,7 @@
         {%- endif %}
         {%- set reasoning_content = reasoning_content|trim %}
         {#- #5643/#5346: a client may send the thinking inline in content; hoist it into the block the template renders.
-            A turn with no reasoning renders without an empty block (the guard below). -#}
+            A turn with no reasoning keeps the empty block: the generation prompt opens it (#6481). -#}
         {%- if not reasoning_content %}
             {%- set _think_end = '' %}
             {%- if content.startswith('</think>') %}

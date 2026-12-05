@@ -10,17 +10,16 @@ system prompt, the XML tool block and its wording, the vision markers, the
 generation prompt, and the `xhigh` reasoning-effort default. The tool form is
 unchanged, so `toolformat.tool_format` still selects the XML `OutputParser`.
 
-## Deliberate divergence from the bundled template
+## Why the block is kept
 
-The bundled template (`terminal/serve/chat_template.jinja`) carries the
-empty-block guard from #5346: an assistant turn with no reasoning renders
-without a thinking block. This overlay keeps the block.
+The generation prompt always opens the block (thinking on: an open marker;
+thinking off: an empty pair). A history turn rendered without it is no longer
+the prompt the model answered, and prefix reuse stops there. #6481 measured
+that break on Qwen3.6 (0 of 52 reused; 36 of 52 after keeping the block).
 
-The reason is prefix reuse. The generation prompt opens the block, so a
-history turn rendered without it is no longer the prompt the model answered.
-#6481 measured that exact break on Qwen3.6 (0 of 52 reused; 36 of 52 after
-keeping the block). The guard stays where it belongs, on the bundled default;
-the pack that serves this endpoint keeps the cache.
+The bundled template and this overlay carry the same rule: keep the block,
+and hoist inline reasoning into it. #5346's empty-block guard is not applied in
+either place; its alias and shared-setting work is.
 
 ## Provenance
 
@@ -29,7 +28,7 @@ the pack that serves this endpoint keeps the cache.
 - Extraction block: adapted from froggeric `Qwen-Fixed-Chat-Templates` v22.5
   (Apache-2.0), https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates
   (`chat_template.jinja` sha256 `e57684bae4156211a55473c5a63be976a405a37ab5be5ae0e5abf1df5349c4b2`).
-- Overlay sha256: `a1165268415baca5ad1a09939dbfdb6e6bb87320369ed1681d12b3ec8ad33825`.
+- Overlay sha256: `0db8de04e937a7b52fca603b6f5c758b7e163aee308cf82933d55b428315289a`.
 
 ## Install
 

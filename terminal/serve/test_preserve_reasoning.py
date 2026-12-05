@@ -14,10 +14,10 @@ class PreserveReasoning(unittest.TestCase):
     def setUp(self):
         self.template = ChatTemplate(ROOT / "serve/chat_template.jinja")
 
-    def test_empty_reasoning_is_not_serialized_as_an_empty_thinking_turn(self):
+    def test_empty_reasoning_keeps_the_block(self):
+        # the generation prompt opens the block, so history keeps it (#6481: prefix reuse)
         prompt = self.render(self.empty_history())
-        self.assertNotIn("<think>\n\n</think>", prompt)
-        self.assertIn("<|im_start|>assistant\nfirst answer", prompt)
+        self.assertIn("<" + "think" + ">" + "\n\n" + "</" + "think" + ">" + "\n\nfirst answer", prompt)
 
     def empty_history(self):
         return [
