@@ -2224,6 +2224,12 @@ class OutputParser:
             self._track(prefix)
             fenced = self.fence
             self._restore(snap)
+        # #8249: a complete closing fence on the last line ends the fence; the closer after it is real.
+        # The tracked fence is still open because its closing line has not been closed yet.
+        if fenced:
+            last_line = (self.line + prefix).rsplit("\n", 1)[-1].lstrip()
+            if last_line.startswith(fenced) and not last_line[len(fenced):].strip():
+                fenced = False
         if fenced:
             return True
         head = self.line + prefix
