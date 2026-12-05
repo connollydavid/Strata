@@ -63,7 +63,8 @@ class RestoreReasoning(unittest.TestCase):
         self.assertIn("<think>\ntheirs\n</think>\n\nthe answer", prompt)
         prompt = self.chat([{"role": "user", "content": "q1"}, {"role": "assistant", "content": "another answer"},
                             {"role": "user", "content": "q2"}])
-        self.assertIn("<think>\n\n</think>\n\nanother answer", prompt)
+        # #5346: a turn with no reasoning of its own renders without the empty block
+        self.assertIn("<|im_start|>assistant\nanother answer", prompt)
 
 
 class RestoreReasoningSameAnswer(unittest.TestCase):

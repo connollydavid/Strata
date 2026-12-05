@@ -329,7 +329,7 @@ def origins_of(value, key: str, wildcard: bool) -> list[str]:
 
 
 SHARED_KEYS = ("reasoning_effort", "reasoning_budget_tokens", "temperature", "top_p", "top_k", "seed", "max_tokens",
-               "experimental_speed_projection")
+               "experimental_speed_projection", "preserve_reasoning", "preserve_thinking", "clear_thinking")
 
 
 def load_shared_settings(path, warn=print, *, hy4: bool = False) -> dict:
@@ -371,6 +371,11 @@ def clean_shared_defaults(d, hy4: bool = False) -> dict:
         raise ValueError("defaults must be an object")
     out = {}
     for key, value in d.items():
+        if key in ("preserve_reasoning", "preserve_thinking", "clear_thinking"):
+            if not isinstance(value, bool):
+                raise ValueError(f"{key}: true or false")
+            out[key] = value
+            continue
         if value is None or value == "":
             continue
         number = isinstance(value, (int, float)) and not isinstance(value, bool)
