@@ -2312,13 +2312,16 @@ class IncrementalPrompts(unittest.TestCase):
         self.assertIsNotNone(self.svc.prompts)
         full = Service(self.engine, self.svc.tok, self.svc.template)
         full.prompts = None                                  # the reference: the same prompt, encoded in full
+        full.recent_reasoning = self.svc.recent_reasoning    # #5643: the server restores reasoning a client dropped
         msgs = [{"role": "system", "content": "Be brief."}]
         for turn in range(6):
             msgs.append({"role": "user", "content": f"question {turn} <|im_end|> é你 " * (turn + 1)})
             status, b = self.post("/v1/chat/completions", {"model": "m", "max_tokens": 64, "messages": msgs})
             self.assertEqual(status, 200, b)
-            prompt = self.svc.template.render(msgs)
-            self.assertEqual(self.engine.last_ids, full.encode_prompt(msgs, None, {}))
+            reference = [dict(m) for m in msgs]              # what the server encodes: the client's history with it restored
+            full._restore_reasoning(reference, log=False)
+            prompt = self.svc.template.render(reference)
+            self.assertEqual(self.engine.last_ids, full.encode_prompt(reference, None, {}))
             if turn:
                 self.assertGreater(self.svc.prompts.last_reused, len(prompt) // 3)
             msgs.append({"role": "assistant", "content": b["choices"][0]["message"]["content"]})

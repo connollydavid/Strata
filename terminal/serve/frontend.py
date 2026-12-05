@@ -439,7 +439,8 @@ def mark_think_literals(messages: list[dict], tools: list[dict] | None, tags: di
     LITERAL_TAGS' marks (or `tags`': literal_tags() adds the control tokens' texts), and
     whether there was one (None: no change, the same objects back - a prompt without them renders as it always did).
     An assistant message whose content opens with a whole <think>...</think> block (clients that send the reasoning
-    inline) keeps that one block as the model's markers, as before."""
+    inline) keeps that one block as the model's markers, as before. An assistant's thinking is a field a client reads
+    back as text, so its tool tags are marked like any other role's."""
     if not _has_tag(messages, tags) and not _has_tag(tools, tags):
         return messages, tools, False
     out = []
@@ -447,10 +448,13 @@ def mark_think_literals(messages: list[dict], tools: list[dict] | None, tags: di
     for m in messages:
         m = dict(m)
         content = m.get("content")
-        mine = own if m.get("role") == "assistant" else tags
+        assistant = m.get("role") == "assistant"
+        mine = own if assistant else tags
         for k, v in m.items():
-            if k != "role":
-                m[k] = _mark_deep(v, mine)
+            if k == "role":
+                continue
+            # (its thinking is private text: a tag in it is what the model wrote about, never markup)
+            m[k] = _mark_deep(v, tags if assistant and k == "reasoning_content" else mine)
         if m.get("role") == "user":
             kept = _keep_tool_result_wrap(content, tags)
             if kept is not None:
@@ -2163,15 +2167,35 @@ class OutputParser:
         # #5605: a quote that CLOSES a sentence ("... said "Reply with the number only."" + tag + answer) is not the opening of a quotation the tag
         # is in: a quote right after a non-space character (a full stop, a letter) closes one.  A quote after a space, a bracket, an `=` or at the
         # start of a line opens one, as in `returns "</think>`.
-        # (Two lanes fixed #5605; the merge keeps both rules: the pair rule of the app lane, then the closing-quote rule of FIX-ENG.)
+        # The closing-quote rule comes first: a reasoning that ends on a quoted value while the answer opens with the same quote
+        # (`KEY = "x"` + tag + `"x"`; a ``` line that closes the open fence, then a new fence) is a real end, not the tag in a pair
+        # of quotes.  A run of quotes or backticks is judged by the character before the run; a double quote that is the line's
+        # second (fourth...) closes whatever comes before it, as in `PARAM_START = "<parameter="` and `"header:"`.  #8084: so does a
+        # backtick right after text that closes the line's inline code, as in `` `this.sound.tearOff();` ``.
         if not after:
             return None
-        if after[0] == before:                       # "</think>" / `</think>`: the tag inside a pair of quotes
-            return True
-        prev = head[-2:-1]
-        if prev and not prev.isspace() and prev not in "([{<=:,;":
+        run = len(head) - len(head.rstrip(before))
+        prev = head[-run - 1:-run] if len(head) > run else ""
+        *done, last = head.split("\n")
+        fence, ticks = self.fence, self.ticks
+        for line in done:                            # lines not yet tracked: the fence and the open span as _track will find them
+            s = line.lstrip()
+            if fence:
+                fence = "" if len(s) - len(s.lstrip(fence[0])) >= len(fence) else fence
+            elif s[:3] in ("```", "~~~") and (s[0] * 3) not in s[3:]:
+                fence = s[0] * (len(s) - len(s.lstrip(s[0])))
+            elif not s:
+                ticks = 0
+            elif ticks % 2:
+                ticks = (ticks + line.count("`")) % 2
+            else:
+                ticks = 1 if line.count("`") % 2 and line[line.rfind("`") + 1:].strip()[:1] in ("", "<") else 0
+        fence_close = before == "`" and run >= 3 and not last[:-run].strip() and fence[:1] == "`" and run >= len(fence)
+        pair_closed = before == '"' and last.count('"') % 2 == 0
+        code_closed = before == "`" and run < 3 and not fence and (ticks + last.count("`")) % 2 == 0 and prev and not prev.isspace()
+        if fence_close or pair_closed or code_closed or (prev and not prev.isspace() and prev not in "([{<=:,;"):
             return False
-        return after[0] not in "\r\n"
+        return after[0] not in "\r\n"                # an opening quote: "</think>" / `</think>` and the like are quotes
 
     def _stray_think_at(self) -> int:
         """#4077: where self.buf has a `</think>` at the start of a line, in the answer of a turn whose reasoning
