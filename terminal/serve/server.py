@@ -64,6 +64,8 @@ from pathlib import Path
 from typing import Iterator, Protocol
 from urllib.parse import parse_qs, urlsplit, unquote
 
+from jinja2 import TemplateSyntaxError
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))   # run as a script (run-<model>.bat) as well as a module
@@ -6400,6 +6402,44 @@ class Service:
         recovery_count, reasoning_text, repeat_coverage = 0, "", 0.0
         looped, next_loop_check = False, LOOP_CHECK_EVERY       # #728: reasoning that repeats whole passages
         raw_ids = []                                    # every generated id (STRATA_DEBUG: dump raw model text)
+
+        def inject(extra, *, close_reasoning=False):
+            nonlocal n, thinking_n
+            # Only inspect server-injected text. Count tokens through the closer's newline as reasoning.
+            marker = self.think_end + "\n"
+            held = ""
+            for t in extra:
+                n += 1
+                raw_ids.append(t)
+                thinking_n += (parser.state in ("reasoning", "rcall") or getattr(parser, "reasoning_now", False))
+                piece = detok.push(t)
+                if close_reasoning:
+                    before, delimiter, after = (held + piece).partition(marker)
+                    if delimiter:
+                        evs = parser.feed(before)
+                        if parser.state in ("reasoning", "rcall"):
+                            evs += parser.close_reasoning_from_server()
+                            evs += parser.feed("\n" + after)
+                        else:
+                            evs += parser.feed(delimiter + after)
+                        held, close_reasoning = "", False
+                    else:
+                        keep = parser._hold(before, (marker,))
+                        end = len(before) - keep
+                        held = before[end:]
+                        evs = parser.feed(before[:end])
+                else:
+                    evs = parser.feed(piece)
+                evs = cut(evs)
+                self._note(n, evs, st, rate)
+                for ev in evs:
+                    yield "event", ev
+            if held:
+                evs = cut(parser.feed(held))
+                self._note(n, evs, st, rate)
+                for ev in evs:
+                    yield "event", ev
+
         admission_rejected = False                      # #3040: the engine's batch slots refused it before it read anything
         emb, self.embeddings.path = getattr(self.embeddings, "path", None), None   # this run's to delete now
         img_keys, self.embeddings.keys = getattr(self.embeddings, "keys", None), None
@@ -6575,7 +6615,7 @@ class Service:
                                     with self.status_lock:
                                         trace["first_token_s"] = round(time.perf_counter() - trace["_clock"], 3)
                                 if t in self.stop_ids:
-                                    if force and parser.state == "reasoning" and parser.buf == THINK_END:
+                                    if force and parser.state == "reasoning" and parser.has_held_think_end:
                                         opens = True    # #537: the held </think> was the end: the call opens there
                                         break
                                     finish = "stop"
@@ -6733,8 +6773,9 @@ class Service:
                                 continue
                         if (self.reasoning_close_retry and thinking and finish == "stop" and not close_retried
                                 and not answered and not wrap and not opens and parser.state == "reasoning"
-                                and parser.buf != THINK_END         # #537: not after a held </think>, the end
-                                and (stops is None or stops.hit is None) and not cancel.is_set()):
+                                and not parser.has_held_think_end    # #537: a held closer at EOF ends reasoning
+                                and (stops is None or stops.hit is None) and not cancel.is_set()
+                                and not parser.has_tool_markup_to_finalize):
                             # #1053: the model wrote its reasoning and stopped before </think>: the client would get
                             # an empty answer.  Close the thinking once and let it answer.
                             close_retried = True
@@ -6742,14 +6783,7 @@ class Service:
                             if max_new - n - len(extra) >= 1:
                                 print("[strata] the reply ended inside its thinking with no answer: closing the "
                                       "thinking once and continuing (reasoning_close_retry)", flush=True)
-                                for t in extra:
-                                    n += 1
-                                    raw_ids.append(t)
-                                    thinking_n += parser.state in ("reasoning", "rcall")
-                                    evs = cut(parser.feed(detok.push(t)))
-                                    self._note(n, evs, st, rate)
-                                    for ev in evs:
-                                        yield "event", ev
+                                yield from inject(extra, close_reasoning=True)
                                 prompt = prompt + seg + extra
                                 finish = "length"
                                 continue
@@ -6850,14 +6884,7 @@ class Service:
                             print(f"[strata] thinking budget reached ({reached} tokens): wrapping up the thinking"
                                   + (" (a thinking turn the model opened again: the answer is opened too)" if opener else ""),
                                   flush=True)
-                        for t in extra:
-                            n += 1
-                            raw_ids.append(t)
-                            thinking_n += (parser.state in ("reasoning", "rcall") or getattr(parser, "reasoning_now", False))
-                            evs = cut(parser.feed(detok.push(t)))
-                            self._note(n, evs, st, rate)
-                            for ev in evs:
-                                yield "event", ev
+                        yield from inject(extra, close_reasoning=wrap and not self.inkling)
                         if stops is not None and stops.hit is not None:
                             finish = "stop"
                             break
@@ -9917,6 +9944,18 @@ def _main(argv=None, *, lifecycle_event=None, interrupt_exit_code: int = 0) -> i
         cfg["arch"] = arch_from_tokenizer(None, tcfg.get("pre"))
         print(f"[strata] inferred model family {cfg['arch']} from the tokenizer; "
               f"add \"arch\": \"{cfg['arch']}\" to the config to say it outright", flush=True)
+    # Compile the model's exported template (or the bundled one) before loading the model or vision encoder.
+    template_path = tpath / "chat_template.jinja"
+    has_pack_template = template_path.exists()
+    template_source = template_path if has_pack_template else ROOT / "serve/chat_template.jinja"
+    try:
+        chat_template = ChatTemplate(template_source)
+    except TemplateSyntaxError as exc:
+        label = "the model's tokenizer/chat_template.jinja" if has_pack_template else "Strata's built-in chat template"
+        print(f"[strata] model chat template could not be compiled ({type(exc).__name__}, line {exc.lineno}). "
+              f"Check {label}.",
+              file=sys.stderr, flush=True)
+        return 2
     hub = hub_from_config(cfg, a.mcp_config)            # before the minutes of loading: a bad entry stops here
     if a.offline and (hub is not None or cfg.get("before_load") or a.before_load):
         ap.error("--offline requires MCP servers and before_load commands to be disabled in this profile")
@@ -10040,9 +10079,7 @@ def _main(argv=None, *, lifecycle_event=None, interrupt_exit_code: int = 0) -> i
             "Thinking about it.</think>\n\nHello from the mock engine."],
             cycle=getattr(a, "script_cycle", False),
             delay_s=getattr(a, "script_delay", 0.0) or 0.0), None, {}
-    # the model's own chat template (exported with its tokenizer), else the original model's
-    tpl = tpath / "chat_template.jinja"
-    svc = Service(engine, tok, ChatTemplate(tpl if tpl.exists() else ROOT / "serve/chat_template.jinja"),
+    svc = Service(engine, tok, chat_template,
                   model_name=default_model_name(cfg), vision=vision,
                   sampling_defaults=sampling_defaults,
                   fit_max_tokens=a.fit_max_tokens or (not a.no_fit_max_tokens and cfg.get("fit_max_tokens") is not False))
